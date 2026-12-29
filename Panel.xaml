@@ -1,0 +1,51 @@
+<Window x:Class="PaneKiteX.Panel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="屏鸢 · PaneKiteX" Width="830" Height="674" MinWidth="740" MinHeight="580" WindowStartupLocation="CenterScreen"
+ FontFamily="Microsoft YaHei UI" FontSize="14" Background="#101D35" Foreground="#F1F7FF">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="#243957"/><Setter Property="Foreground" Value="White"/>
+   <Setter Property="Padding" Value="18,10"/><Setter Property="Margin" Value="0,0,8,0"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value="0.8"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ComboBox"><Setter Property="Padding" Value="10,7"/><Setter Property="Margin" Value="0,6,0,0"/></Style>
+ </Window.Resources>
+ <Grid Margin="28,20">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <DockPanel Margin="0,0,0,14">
+   <Image Name="Logo" Width="48" Height="48"/>
+   <TextBlock FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0">屏鸢 <Run Foreground="#9DB3CF" FontSize="16">PaneKiteX</Run></TextBlock>
+   <TextBlock Name="Lock" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="#48E3CB"/>
+  </DockPanel>
+  <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+   <StackPanel Name="Options" Margin="0,0,8,0">
+    <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+     <StackPanel><TextBlock Text="物理显示器" Foreground="#B4C8DE"/><ComboBox Name="Monitor"/></StackPanel>
+     <StackPanel Grid.Column="2"><TextBlock Text="布局预设" Foreground="#B4C8DE"/><ComboBox Name="Layouts"/></StackPanel>
+    </Grid>
+    <Border Background="#182A46" CornerRadius="12" Padding="18" Margin="0,18,0,16">
+     <StackPanel>
+      <DockPanel><TextBlock Text="桌面布局" FontWeight="SemiBold"/><TextBlock Name="Mode" HorizontalAlignment="Right" Foreground="#ACC2DF"/></DockPanel>
+      <Grid Name="Preview" Height="153" Margin="0,14,0,0"/>
+     </StackPanel>
+    </Border>
+    <DockPanel><TextBlock Text="区域尺寸 · 像素" Foreground="#B4C8DE"/><TextBlock Text="按屏幕位置排列，青色为主屏" HorizontalAlignment="Right" Foreground="#B4C8DE"/></DockPanel>
+    <UniformGrid Rows="1" Name="Sizes" Margin="0,8,0,8"/>
+    <TextBlock Name="Note" TextWrapping="Wrap" Foreground="#FFCC85"/>
+   </StackPanel>
+  </ScrollViewer>
+  <StackPanel Grid.Row="2">
+   <TextBlock Name="Status" TextWrapping="Wrap" Margin="0,10" Foreground="#B4C8DE"/>
+   <DockPanel>
+    <Button Name="Apply" Background="#48E3CB" Foreground="#101D35" FontWeight="Bold" Content="应用分屏"/>
+    <Button Name="Back" Content="恢复单屏"/>
+    <Button Name="Defaults" Content="重置尺寸"/>
+    <Button Name="Tray" Content="收至托盘"/>
+    <TextBlock Text="Ctrl + Alt + F8  恢复单屏" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="#AABFDA" FontSize="12"/>
+   </DockPanel>
+  </StackPanel>
+ </Grid>
+</Window>
