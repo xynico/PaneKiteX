@@ -80,21 +80,17 @@ public partial class Panel : Window
         tray.ContextMenuStrip = new Forms.ContextMenuStrip();
         tray.ContextMenuStrip.Items.Add("打开屏鸢", null, (_, _) => ShowPanel());
 #if ENGINE
-        tray.ContextMenuStrip.Items.Add("5 秒后截取实体屏到剪贴板", null, async (_, _) => {
-            var target=FindWindowW("DeskSplitCompositorWindow", null);
-            if(target==IntPtr.Zero || GetPropW(target,"PaneKitePrint")==IntPtr.Zero){
-                ShowPanel(); Status.Text="请先应用分屏并使用新版合成器。"; return;
-            }
-            await Task.Delay(5000);
-            if(target==FindWindowW("DeskSplitCompositorWindow",null))
-                PostMessageW(target,0x8319,IntPtr.Zero,IntPtr.Zero);
-        });
+        delayed=new Forms.ToolStripMenuItem("5 秒后截取实体屏到剪贴板");
+        delayed.Click+=async(_,_)=>await DelayCapture();
+        tray.ContextMenuStrip.Items.Add(delayed);
+        tray.ContextMenuStrip.Items.Add("切回单屏并打开安装包",null,async (_,_)=>{ShowPanel();await OpenInstaller();});
+        tray.ContextMenuStrip.Items.Add("查看运行报告",null,(_,_)=>{ShowPanel();Diagnostics(this);});
+        tray.ContextMenuStrip.Items.Add(new Forms.ToolStripSeparator());
 #endif
         tray.ContextMenuStrip.Items.Add("恢复单屏", null, async (_, _) => await Restore());
         tray.ContextMenuStrip.Items.Add("退出并恢复单屏", null, (_, _) => ExitPanel());
         tray.DoubleClick += (_, _) => ShowPanel(); tray.Visible = true;
-        Quit.Click += (_,_) => ExitPanel();
-        Tray.Click += (_, _) => Hide();
+        ConfigureKeys.Click+=(_,_)=>ShowPreferences();
         Defaults.Click += (_, _) => Reset();
         Apply.Click += async (_, _) => await Split();
         Back.Click += async (_, _) => await Restore();
@@ -108,14 +104,11 @@ public partial class Panel : Window
    foreach(var m in vm.Monitors)Monitor.Items.Add($"{m.DisplayLabel} · {m.CurrentWidth} × {m.CurrentHeight}");
    Monitor.SelectedIndex=Math.Max(0,vm.Monitors.IndexOf(vm.SelectedMonitor!));
    var h=new WindowInteropHelper(this).Handle;
-   hot=RegisterHotKey(h,819,0x4003,0x77);
-   Install.IsEnabled=hot;
-   Install.Click+=async (_,_)=>await OpenInstaller();
-   HwndSource.FromHwnd(h)!.AddHook(HandleKey);
-   Status.Text=hot?"应用后请在倒计时结束前保留设置。关闭窗口后在托盘运行。":"恢复快捷键已被占用，请先释放 Ctrl+Alt+F8。";
+   SetupKeys(h);
+   InitGuard();
 #else
             Monitor.Items.Add("模拟超宽屏 · 3840 × 1080"); Monitor.SelectedIndex = 0;
-            Status.Text = "预览版 · 可编辑布局，不会更改显示设置。";
+            Status.Text = "预览模式";
 #endif
             Layouts.SelectedIndex = args.Contains("--standard") ? 1 : args.Contains("--three") ? 2 : 0;
             ready = true; Reset();
@@ -126,9 +119,9 @@ public partial class Panel : Window
         Closing += (_, e) =>
         {
             if (!exiting && !args.Contains("--check")) { e.Cancel=true; Hide(); return; }
-            if (busy) { e.Cancel = true; ask?.Close(); return; }
+            if (busy) { e.Cancel = true; exiting=false; ask?.Close(); return; }
 #if ENGINE
-   if(ready)vm.RevertOnExit();
+   pending?.Cancel();keys?.Apply(Array.Empty<int>(),false);if(ready)vm.RevertOnExit();StopGuard();
 #endif
             poll.Stop(); tray.Dispose(); showRequest.Dispose();
         };
@@ -138,6 +131,8 @@ public partial class Panel : Window
         string result = "PASS";
         try
         {
+            BindingSet.SelfTest();
+            for (int pass=0;pass<50;pass++)
             for (int i = 0; i < names.Length; i++)
             {
                 Layouts.SelectedIndex = i;
@@ -160,25 +155,15 @@ public partial class Panel : Window
         Close();
     }
     void ShowPanel() { Show(); WindowState = WindowState.Normal; Activate(); }
-    void UpdateLock()
-    {
-        var h = FindWindowW("DeskSplitCompositorWindow", null);
-        Lock.Text = (h == IntPtr.Zero ? 0 : GetPropW(h, "TripleScreenCenter").ToInt32()) switch
-        {
-            1 => "鼠标已锁中屏   Ctrl + Alt + F9 解锁",
-            2 => "可自由跨屏   Ctrl + Alt + F9 锁定",
-            3 => "鼠标快捷键被占用",
-            _ => h == IntPtr.Zero ? "未分屏" : "分屏运行中"
-        };
-    }
+
     void Reset()
     {
         index = Layouts.SelectedIndex;
         if (index < 0) return;
 #if ENGINE
-  if(Monitor.SelectedIndex<0||Monitor.SelectedIndex>=vm.Monitors.Count){Status.Text="未找到物理屏，请重新打开。";return;}
+  if(Monitor.SelectedIndex<0||Monitor.SelectedIndex>=vm.Monitors.Count){Status.Text="未找到显示器";return;}
   var m=vm.Monitors[Monitor.SelectedIndex]; W=m.CurrentWidth;H=m.CurrentHeight;
-  Mode.Text=$"{W} × {H}   ·   {m.CurrentRefreshHz} Hz";
+  Mode.Text=$"{W} × {H}   ·   {m.CurrentRefreshHz} 赫兹";
 #else
         Mode.Text = "3840 × 1080   ·   预览";
 #endif
@@ -230,14 +215,17 @@ public partial class Panel : Window
             };
             Grid.SetColumn(cell, col); Grid.SetRow(cell, row); if (index == 6 && i == 0) Grid.SetRowSpan(cell, 2); Preview.Children.Add(cell);
         }
-        Note.Text = valid ? "" : rows == 2 && H < 1280 ? "此布局需至少 1280 像素高度，当前屏幕请选单行布局。" : $"请铺满 {W} × {H}，同行同高、同列同宽，每边至少 640 像素。";
-        Apply.IsEnabled = hot && valid && !busy; Back.IsEnabled = hot && !busy;
+        Note.Text = valid ? "" : rows == 2 && H < 1280 ? "高度不足 1280 像素" : $"尺寸不匹配 · {W} × {H} · 最小边长 640 像素";
+        Apply.IsEnabled = hot && valid && !busy; Back.IsEnabled = Engine;
     }
-    void Busy(bool state) { busy = state; Settings.IsEnabled=!state; Install.IsEnabled=hot&&!state; Options.IsEnabled = Defaults.IsEnabled = Tray.IsEnabled = !state; Draw(); }
+    void Busy(bool state) {
+        busy=state;
+        if(state)pending?.Cancel();
+        if(!state && restoreQueued){restoreQueued=false;Dispatcher.InvokeAsync(async()=>await Restore());} ConfigureKeys.IsEnabled = Options.IsEnabled = !state; Draw(); }
 #if ENGINE
     async Task OpenInstaller()
     {
-        if (busy || !hot) return;
+        if (busy) return;
         var dialog = new Microsoft.Win32.OpenFileDialog {
             Title = "选择安装包 · 切回单屏后打开", Filter = "安装包 (*.exe, *.msi)|*.exe;*.msi",
             CheckFileExists = true, Multiselect = false
@@ -255,8 +243,8 @@ public partial class Panel : Window
                 stable = DisplayConfig.EnumerateVirtual().Count==0 && Forms.Screen.AllScreens.Length==1
                     && Process.GetProcessesByName("dscomp").Length==0 ? stable+1 : 0;
             }
-            if (stable<4) { Status.Text="未确认单屏，已取消启动。请检查显示器设置。"; return; }
-            Status.Text="安装结束后，点击「应用」恢复当前布局。";
+            if (stable<4) { Status.Text="未恢复单屏 · 已取消"; return; }
+            Status.Text="已恢复单屏";
             await Task.Run(()=>{ using var child=Process.Start(new ProcessStartInfo(file) {
                 UseShellExecute=true, WorkingDirectory=Path.GetDirectoryName(file)!
             }); });
@@ -274,10 +262,14 @@ public partial class Panel : Window
    vm.SelectedLayout=vm.Layouts.Single(l=>(int)l.Kind==kinds[index]);
    vm.ResetSegmentsCommand.Execute(null);
    for(int i=0;i<widths.Length;i++){int j=index<3&&i<2?1-i:i;vm.Segments[i].Set(widths[j],heights[j]);}
-   if(!vm.CanApply||vm.Hiding.IntentOn){Status.Text="请检查驱动、合成器和尺寸，关闭隐藏物理屏选项。";return;}
-   Environment.SetEnvironmentVariable("PANEKITE_PHYSICAL_PRIMARY",Stable.IsChecked==true?"1":"0");
-   await vm.ApplyAsync(true);
-   Status.Text=DisplayConfig.EnumerateVirtual().Count>0?"分屏运行中，关闭窗口后在托盘运行。":"未保留分屏。请检查驱动或重新应用。";
+   if(!vm.CanApply||vm.Hiding.IntentOn){Status.Text="分屏组件或布局不可用";return;}
+   Environment.SetEnvironmentVariable("PANEKITE_PHYSICAL_PRIMARY",Profile.Physical?"1":"0");
+   keptSplit=false;ArmGuard();await vm.ApplyAsync(true);RefreshTarget();
+   if(DisplayConfig.EnumerateVirtual().Count==0){StopGuard();Status.Text="未保留分屏";}else{running?.Set();Status.Text=managed?"分屏运行中":"分屏组件版本不匹配";
+    if(keptSplit && !restoreQueued && Profile.LockOnSplit && center==2){
+        if(StateOf(1)=="已启用" && NormalDesktop() && Send(0x831a,3))UpdateLock();
+        if(center!=1)Status.Text="未能锁定中屏鼠标";
+    }}
   }catch(Exception e){Status.Text="配置失败 · "+e.Message;}finally{Busy(false);}
 #else
         await Task.CompletedTask;
@@ -286,23 +278,30 @@ public partial class Panel : Window
     async Task Restore()
     {
 #if ENGINE
-  if(busy){ask?.Close();return;}
-  Busy(true);
-  try{await vm.RevertAsync();Status.Text=DisplayConfig.EnumerateVirtual().Count==0?"已恢复单屏。":"尚未恢复，请再次尝试。";}
-  finally{Busy(false);}
+        pending?.Cancel();
+        if(busy){restoreQueued=true;ask?.Close();return;}
+        Busy(true);
+        try{
+            if(DisplayConfig.EnumerateVirtual().Count==0 && FindWindowW("DeskSplitCompositorWindow",null)==IntPtr.Zero){
+                StopGuard();Status.Text="已是单屏";return;
+            }
+            running?.Reset();
+            await vm.RevertAsync();
+            if(DisplayConfig.EnumerateVirtual().Count==0){
+                StopGuard();RefreshTarget();Status.Text="已恢复单屏";
+            }else Status.Text="复位未完成";
+        }catch(Exception){Status.Text="复位失败";}
+        finally{restoreQueued=false;Busy(false);}
 #else
         await Task.CompletedTask;
 #endif
     }
 #if ENGINE
- IntPtr HandleKey(IntPtr h,int msg,IntPtr w,IntPtr l,ref bool handled){
-  if(msg==0x312&&w.ToInt32()==819){handled=true;Dispatcher.InvokeAsync(async ()=>{
-   for(int i=0;busy&&i<150;i++){ask?.Close();await Task.Delay(150);}
-   if(!busy&&DisplayConfig.EnumerateVirtual().Count>0)await Restore();
-  });}return IntPtr.Zero;
- }
+
+ bool keptSplit;
  public bool ConfirmApply(string summary,int timeoutSeconds,CancellationToken ct){
   return Dispatcher.Invoke(()=>{
+   if(restoreQueued)return false;
    bool keep=false;
    var win=new Window{Title="屏鸢 · 确认分屏",Width=430,Height=190,Topmost=true,ResizeMode=ResizeMode.NoResize,Background=Background,Foreground=Foreground,Icon=Icon,WindowStartupLocation=WindowStartupLocation.Manual,Left=SystemParameters.WorkArea.Left+(SystemParameters.WorkArea.Width-430)/2,Top=SystemParameters.WorkArea.Top+(SystemParameters.WorkArea.Height-190)/2};
    var target=DisplayConfig.EnumerateVirtual().OrderByDescending(m=>m.CurrentWidth).FirstOrDefault();
@@ -325,11 +324,8 @@ public partial class Panel : Window
    void Update()=>label.Text=$"保留当前布局？{left} 秒后自动还原";
    Update();t.Tick+=(_,_)=>{if(--left<=0||ct.IsCancellationRequested)win.Close();else Update();};
    t.Start();try{win.ShowDialog();}finally{t.Stop();ask=null;}
-   return keep&&!ct.IsCancellationRequested;
+   keptSplit=keep&&!ct.IsCancellationRequested;return keptSplit;
   });
  }
 #endif
 }
-
-
-

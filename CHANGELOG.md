@@ -1,3 +1,14 @@
+# 1.2.0 · 启动、鼠标与快捷键 / Startup, mouse and shortcuts
+
+- 新增登录后后台启动、横向三屏默认鼠标范围。默认不自启，鼠标自由跨屏。
+- Added optional tray startup at sign-in and center mouse lock on confirmed three-column layouts. Both default to off.
+- 设置改为单页，恢复默认快捷键仅重置键位。恢复预设尺寸移到尺寸栏，运行报告、安装包和退出操作统一放在托盘菜单。
+- Settings now use one page. Shortcut reset preserves display and capture choices. Size reset sits beside dimensions. Reports, installer launch and exit are in the tray menu.
+- 快捷键集中配置，支持录制、检测冲突、回退、按键送达测试和备份。打印屏幕键默认由系统处理。
+- 复位按钮不依赖全局快捷键。新增独立恢复进程、可取消延时截图和本地诊断。简化面板与设置文案。
+- 缓存分区坐标，更新全屏通知区及跨桌面截图识别。升级须同步更新合成器，并保留 PaneKiteGuard。
+- Centralized keyboard settings, conflict rollback, system-default Print Screen, local diagnostics, cancellable capture and independent recovery. Updated compositor required.
+
 # 屏鸢 PaneKiteX 1.1.1
 
 ## 微信 Alt+A 截图修复

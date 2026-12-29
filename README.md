@@ -5,9 +5,17 @@
 <a id="zh-cn"></a>
 ## 简体中文
 
+### 1.2.0 更新
+
+「设置 → 常规」中可开启登录 Windows 后在托盘启动屏鸢，默认关闭。启动时不自动应用分屏。「三屏默认鼠标范围」默认自由跨屏，选中「锁定在中屏」后，下次确认保留横向三屏时生效。请保留鼠标解锁快捷键。当前会话仍用快捷键临时切换。
+
+从「设置 → 快捷键」修改组合键，点击当前键位录制，Esc 取消录制，点击「取消绑定」清空当前键位。「恢复默认快捷键」保留主屏和截图设置。恢复键必须保留。测试按钮只验证已保存的屏鸢快捷键，单独打印屏幕键除外。Windows 和微信的快捷键仍由各应用处理。暂停恢复、锁鼠、实体截图、延时截图和复位都可自定义。延时截图倒计时期间再次选择可取消。
+
+右键托盘图标，选择「查看运行报告」查看内存和句柄，或导出本地文本。配置位于 %LOCALAPPDATA%\PaneKiteX\settings.json。单独打印屏幕键默认放行；手动接管仅适用于分屏期间。强制终止合成进程、面板崩溃或持续无响应可能触发独立进程复位。不要移除 PaneKiteGuard 文件。旧版 1.1.1 后端使用 -From111 升级，必须重新编译合成器。
+
 Windows 超宽屏中文控制面板。把游戏放在中间，两侧留给聊天和资料。支持编辑各区分辨率、预览主屏位置、确认分屏和一键还原。
 
-[下载 v1.1.1](https://github.com/xynico/PaneKiteX/releases/tag/v1.1.1) · [实机测试报告](TESTING.md) · [反馈问题](https://github.com/xynico/PaneKiteX/issues)
+[下载 v1.2.0](https://github.com/xynico/PaneKiteX/releases/tag/v1.2.0) · [实机测试报告](TESTING.md) · [反馈问题](https://github.com/xynico/PaneKiteX/issues)
 
 ![屏鸢中文面板，青色区域为中间区域](panel.png)
 
@@ -15,7 +23,9 @@ Windows 超宽屏中文控制面板。把游戏放在中间，两侧留给聊天
 
 微信 Alt+A 修复需要新版合成器。已应用 1.1.0 的源码可用 `-From110` 增量升级。仅更新面板不会改变截图、鼠标或通知区。请使用同版后端改动包，在自己的 DesktopSplitter 源码副本上应用并重新编译。实体屏仍承担显示输出，Windows 会同时列出实体屏和虚拟屏。三列解锁状态下可在实体屏右下角使用通知区。
 
-分屏时单按 Print Screen 将当前实体画面复制到剪贴板。备用键为 Ctrl + Alt + Print Screen，或右键屏鸢托盘图标，选择「5 秒后截取实体屏到剪贴板」。其他截图工具可能仍会截取所有显示器。此功能不截取 UAC 安全桌面。
+打印屏幕键默认跟随 Windows，可在设置中主动开启实体屏截取。独立截图键为 Ctrl + Alt + Print Screen，或右键屏鸢托盘图标，选择「5 秒后截取实体屏到剪贴板」。其他截图工具可能仍会截取所有显示器。此功能不截取 UAC 安全桌面。
+
+![快捷键设置](settings.png)
 
 ### 选择下载包
 
@@ -32,10 +42,10 @@ Windows 超宽屏中文控制面板。把游戏放在中间，两侧留给聊天
 
 1. 预览版解压至独立目录，双击 PaneKiteX.exe。仅使用预览版可以跳过其余步骤。
 2. 完整面板需要先准备 [DesktopSplitter 后端](https://github.com/swiiftex/DesktopSplitter/tree/25043a827138b48b6a09f06ead40ba340af60c82)。先查看[上游构建与安装说明](https://github.com/swiiftex/DesktopSplitter/blob/25043a827138b48b6a09f06ead40ba340af60c82/docs/BUILDING.md)。请先在原面板验证分屏和还原正常，关闭实验性隐藏物理屏功能。未经测试的版本可能不兼容。
-3. 恢复单屏并从托盘退出原控制程序。将 Panel 压缩包内的四个 PaneKiteX 程序文件一并解压到可信后端目录，与 DesktopSplitter.dll 和 dscomp.exe 同级。保留后端原文件，不要同时运行两套面板。
+3. 恢复单屏并从托盘退出原控制程序。将 Panel 压缩包内的 PaneKiteX 和 PaneKiteGuard 全部程序文件一并解压到可信后端目录，与 DesktopSplitter.dll 和 dscomp.exe 同级。保留后端原文件，不要同时运行两套面板。
 4. 启动 PaneKiteX.exe，选择显示器与布局。青色为主要区域。默认由定制后端保持实体屏为系统主屏，设置中可关闭。修改尺寸后确认总宽高能铺满屏幕，点「应用」。
-5. 检查三块画面和鼠标，再点「保留分屏」。15 秒内不确认将还原此前布局。退出前可点「复位」。关闭窗口后保留分屏，双击托盘图标返回。「设置」中可打开安装包、重置尺寸或退出并复位。
-6. 更新或移除时，先恢复单屏并退出，删除 PaneKiteX 开头的四个程序文件即可。后端与驱动独立维护，删除面板不会卸载驱动。
+5. 检查三块画面和鼠标，再点「保留分屏」。15 秒内不确认将还原此前布局。退出前可点「复位」。关闭窗口后保留分屏，双击托盘图标返回。「恢复预设尺寸」位于区域尺寸旁。右键托盘图标可以切回单屏并打开安装包，或退出并恢复单屏。
+6. 更新或移除时，先恢复单屏并退出，删除 PaneKiteX 和 PaneKiteGuard 开头的程序文件即可。后端与驱动独立维护，卸载前请关闭开机启动。删除面板不会卸载驱动。
 
 ### 预设与快捷键
 
@@ -50,7 +60,7 @@ Windows 超宽屏中文控制面板。把游戏放在中间，两侧留给聊天
 启动参数只选择预设，仍需手动点「应用」。还可以选择左右双屏、上下双屏、三列等宽、左大右双、四宫格、四列等宽。单区宽高各至少 640 像素。上下两排要求屏幕高度至少 1280 像素。宽度不足时，请更改布局。宽高输入框按位置排列，左大右双按左、右上、右下排列。
 
 - **Ctrl + Alt + F8** 由面板注册，恢复单屏。快捷键被占用时，面板会阻止应用新布局。
-- **Ctrl + Alt + F9** 由支持中屏锁定的定制合成器提供。三列默认可跨屏，按一次锁定中屏，再按解锁。只有面板右上角出现锁定或跨屏提示时才可用。原版上游合成器不保证具备此功能。
+- **Ctrl + Alt + F9** 由面板注册并交给新版合成器执行。三列默认可跨屏，按一次锁定中屏，再按解锁。只有面板右上角出现锁定或跨屏提示时才可用。原版上游合成器不保证具备此功能。
 - **Alt + Tab** 用于切换窗口。若窗口不可见，先尝试 Win + Shift + 左右方向键，必要时用 F8 组合键恢复。
 
 ### 使用限制
@@ -67,6 +77,7 @@ Windows 超宽屏中文控制面板。把游戏放在中间，两侧留给聊天
 ~~~powershell
 dotnet build -c Release -o ..\preview
 dotnet build -c Release -p:EngineDir="D:\Apps\DesktopSplitter" -o ..\panel
+dotnet build Guard/PaneKiteGuard.csproj -c Release -p:EngineDir="D:\Apps\DesktopSplitter" -o ..\panel
 ~~~
 
 在预览版输出目录运行自检，检查 check.txt 是否为 PASS。附加 --snapshot 可在当前目录生成面板截图。请使用可写的临时目录。
@@ -91,15 +102,21 @@ Get-Content .\check.txt
 <a id="en"></a>
 ## English
 
+### What’s new in 1.2.0
+
+In 设置 → 常规, enable startup to launch the tray app at Windows sign-in without applying a layout. Choose free movement (default) or center lock for the next confirmed three-column split. Center lock requires a working unlock shortcut.
+
+Edit and test bindings in 设置 → 快捷键. Select a binding to record it, or use Escape to cancel. The recovery binding is required. Windows and app shortcuts retain their normal behavior. Press the delayed capture command again to cancel. The tray menu provides local diagnostic export (查看运行报告) and installer launch in single-screen mode. Resetting shortcuts preserves display and capture preferences. Keep the PaneKiteGuard files beside the panel for emergency recovery. Rebuild the compositor with -From111 for 1.1.1 sources.
+
 PaneKiteX is a Chinese-language control panel for ultrawide monitors on Windows. Keep your game on the center display and use the side displays for chat or reference material. You can edit each display’s resolution, preview the layout, and restore a single desktop with a shortcut.
 
-[Download v1.1.1](https://github.com/xynico/PaneKiteX/releases/tag/v1.1.1) · [Hardware test report (Chinese)](TESTING.md) · [Report an issue](https://github.com/xynico/PaneKiteX/issues)
+[Download v1.2.0](https://github.com/xynico/PaneKiteX/releases/tag/v1.2.0) · [Hardware test report (Chinese)](TESTING.md) · [Report an issue](https://github.com/xynico/PaneKiteX/issues)
 
 **[Release notes](CHANGELOG.md) · [Backend upgrade guide](BACKEND.md)**
 
 The WeChat Alt+A fix requires the new compositor. Use `-From110` for a 1.1.0 source tree. Rebuild your own DesktopSplitter checkout with the matching change set for pointer mapping, capture and tray support. Windows still lists the physical output alongside the virtual displays. Unlock the center to reach the notification area.
 
-During a split, Print Screen copies the visible physical display to the clipboard. Use Ctrl + Alt + Print Screen or the five-second capture in the tray menu as a fallback. Other capture tools may include every display. Secure desktop capture is unsupported.
+Print Screen follows Windows by default. Opt in to physical capture in Settings. Use Ctrl + Alt + Print Screen or the five-second capture in the tray menu as a fallback. Other capture tools may include every display. Secure desktop capture is unsupported.
 
 ![PaneKiteX preview with the main region highlighted in turquoise](panel.png)
 
@@ -123,11 +140,11 @@ The interface is in Chinese. The steps below pair the buttons you see on screen 
 **Full panel**
 
 1. Prepare the [DesktopSplitter backend](https://github.com/swiiftex/DesktopSplitter/tree/25043a827138b48b6a09f06ead40ba340af60c82) using the [upstream build and installation guide](https://github.com/swiiftex/DesktopSplitter/blob/25043a827138b48b6a09f06ead40ba340af60c82/docs/BUILDING.md). Verify that splitting and restoring work in the original panel. Turn off experimental physical display hiding. Other backend versions may be incompatible.
-2. Restore a single display and exit the original controller from the system tray. Extract all four PaneKiteX program files from the Panel archive into the trusted backend folder beside DesktopSplitter.dll and dscomp.exe. Keep the existing backend files. Run only one controller at a time.
+2. Restore a single display and exit the original controller from the system tray. Extract all PaneKiteX and PaneKiteGuard files from the Panel archive into the trusted backend folder beside DesktopSplitter.dll and dscomp.exe. Keep the existing backend files. Run only one controller at a time.
 3. Open PaneKiteX.exe. Choose **物理显示器** (physical monitor) and **布局预设** (layout preset). Turquoise marks the main region. The updated local backend keeps the physical display primary by default. Check that the regions fill the entire screen, then select **应用** (Apply split).
 4. Check the picture and mouse movement across the displays. Select **保留分屏** (Keep split) within 15 seconds or the previous layout returns automatically.
-5. Select **复位** (Restore single display) to undo the split. Closing the window keeps the split running in the tray. Choose 设置 → 退出并复位 to exit. Double-click the tray icon to reopen the panel.
-6. To update or remove the panel, restore a single display, exit, and replace or delete the four files beginning with PaneKiteX. The backend and driver remain installed.
+5. Select **复位** (Restore single display) to undo the split. Closing the window keeps the split running in the tray. Right-click the tray icon and choose 退出并恢复单屏 to exit. Double-click the tray icon to reopen the panel.
+6. Before removal, turn off startup at sign-in. To update or remove the panel, restore a single display, exit, and replace or delete all files beginning with PaneKiteX and PaneKiteGuard. The backend and driver remain installed.
 
 ### Presets and shortcuts
 
@@ -161,6 +178,7 @@ Use Windows x64, the .NET 8 SDK, and PowerShell. The first command builds the pr
 ~~~powershell
 dotnet build -c Release -o ..\preview
 dotnet build -c Release -p:EngineDir="D:\Apps\DesktopSplitter" -o ..\panel
+dotnet build Guard/PaneKiteGuard.csproj -c Release -p:EngineDir="D:\Apps\DesktopSplitter" -o ..\panel
 ~~~
 
 From a writable preview output folder, run the self-check and look for PASS in check.txt. The optional --snapshot flag also saves a screenshot of the panel in the current folder.

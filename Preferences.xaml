@@ -1,0 +1,61 @@
+<Window x:Class="PaneKiteX.Preferences" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="屏鸢 · 设置" Width="660" Height="626" MinWidth="620" MinHeight="440" FontFamily="Microsoft YaHei UI" FontSize="14"
+ Background="#101D35" Foreground="#F1F7FF" WindowStartupLocation="CenterOwner">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="#294261"/><Setter Property="Foreground" Value="White"/>
+   <Setter Property="Padding" Value="13,8"/><Setter Property="Margin" Value="4,3"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}"><ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/></Border>
+    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value="0.8"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="RadioButton">
+   <Setter Property="Foreground" Value="#F1F7FF"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Margin" Value="0,9,20,9"/><Setter Property="Cursor" Value="Hand"/>
+  </Style>
+  <Style x:Key="Section" TargetType="TextBlock"><Setter Property="FontSize" Value="18"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+ </Window.Resources>
+ <DockPanel Margin="24,16">
+  <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+   <Button DockPanel.Dock="Right" Name="Save" Content="保存设置" Background="#48E3CB" Foreground="#101D35" FontWeight="Bold"/>
+   <Button DockPanel.Dock="Right" Name="Cancel" Content="关闭" IsCancel="True"/>
+   <TextBlock Name="Message" VerticalAlignment="Center" Foreground="#FFCC85" TextWrapping="Wrap"/>
+  </DockPanel>
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+   <StackPanel>
+    <TextBlock Style="{StaticResource Section}" Margin="0,0,0,10">常规</TextBlock>
+    <Border CornerRadius="10" Background="#172C48" Padding="16,8">
+     <StackPanel>
+      <StackPanel Orientation="Horizontal">
+       <TextBlock Width="174" VerticalAlignment="Center">开机启动</TextBlock>
+       <RadioButton Name="NoStartup" Content="关闭" Width="116"/>
+       <RadioButton Name="Startup" Content="后台启动屏鸢"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal">
+       <TextBlock Width="174" VerticalAlignment="Center">三屏默认鼠标范围</TextBlock>
+       <RadioButton Name="FreeMouse" Content="自由跨屏" Width="116"/>
+       <RadioButton Name="LockOnSplit" Content="锁定在中屏"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal">
+       <TextBlock Width="174" VerticalAlignment="Center">下次分屏时的主屏</TextBlock>
+       <RadioButton Name="Physical" Content="实体屏" Width="116"/>
+       <RadioButton Name="Virtual" Content="布局中的主区域"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal">
+       <TextBlock Width="174" VerticalAlignment="Center">分屏时按打印屏幕键</TextBlock>
+       <RadioButton Name="SystemPrint" Content="跟随系统" Width="116"/>
+       <RadioButton Name="OverridePrint" Content="截取实体屏"/>
+      </StackPanel>
+      <TextBlock Name="Scope" Foreground="#FFCC85" TextWrapping="Wrap"/>
+     </StackPanel>
+    </Border>
+    <DockPanel Margin="0,16,0,8">
+     <Button DockPanel.Dock="Right" Name="ResetAll" Content="恢复默认快捷键" Foreground="#81DCCE" Background="Transparent" Padding="6,6"/>
+     <Button DockPanel.Dock="Right" Name="Test" Content="测试快捷键" Padding="10,6"/>
+     <TextBlock Style="{StaticResource Section}">快捷键</TextBlock>
+    </DockPanel>
+    <Border CornerRadius="10" Background="#172C48" Padding="12,8"><StackPanel Name="Rows"/></Border>
+   </StackPanel>
+  </ScrollViewer>
+ </DockPanel>
+</Window>

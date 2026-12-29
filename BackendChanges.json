@@ -389,7 +389,7 @@
   {
     "path": "compositor/src/Main.cpp",
     "before": "F1C7DB470EE5C3ECBD365343CA892CDE7B0DCF8428947F3246EC5E5041FE2666",
-    "after": "1D2A29018B36B4424F66A4E524EFE00863C3A3BD28873B1503F4A982A9D4914C",
+    "after": "218D23218723E50E96388B0C196C809FE2729A4D55814CC25B7BAB26329EEB09",
     "edits": [
       {
         "at": 0,
@@ -416,10 +416,34 @@
         "remove": 0,
         "insert": [
           "    RECT opening{},tray{}; bool rounded=false;",
+          "    HHOOK printHook=nullptr;",
+          "    bool managedKeys=false;",
+          "    std::vector<RECT> cachedRects;",
           "    HWND native = nullptr, candidate = nullptr;",
           "    ULONGLONG since = 0;",
           "    POINT saved{};",
           "    bool havePoint = false;"
+        ]
+      },
+      {
+        "at": 109,
+        "remove": 0,
+        "insert": [
+          "void CacheSegments(App& app){",
+          "    app.cachedRects.clear();",
+          "    for(const auto& seg:app.config.segments){",
+          "        RECT v{};",
+          "        FindMonitorRect(seg.virtualDevice,v);",
+          "        app.cachedRects.push_back(v);",
+          "    }",
+          "}"
+        ]
+      },
+      {
+        "at": 110,
+        "remove": 0,
+        "insert": [
+          "    CacheSegments(app);"
         ]
       },
       {
@@ -433,7 +457,7 @@
         "at": 125,
         "remove": 1,
         "insert": [
-          "    if (app.opt.confine && !app.session.IsSuspended()) app.confiner.Refresh();"
+          "    if (app.opt.confine && !app.session.IsSuspended() && !app.native) app.confiner.Refresh();"
         ]
       },
       {
@@ -443,9 +467,11 @@
           "constexpr UINT kNoFocus = SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE | SWP_NOOWNERZORDER;",
           "",
           "bool MapPoint(const App& a,POINT in,POINT& out,bool physical) {",
+          "    size_t i=0;",
           "    for(const auto& seg:a.config.segments){",
-          "        RECT v{};",
-          "        if(!FindMonitorRect(seg.virtualDevice,v))continue;",
+          "        if(i>=a.cachedRects.size())return false;",
+          "        RECT v=a.cachedRects[i++];",
+          "        if(::IsRectEmpty(&v))continue;",
           "        const auto& s=seg.physRect;",
           "        LONG x=a.physicalRect.left+s.x,y=a.physicalRect.top+s.y;",
           "        RECT p{x,y,x+s.w,y+s.h};",
@@ -495,10 +521,23 @@
           "    bool wide=wr.right-wr.left>r.right-r.left+40;",
           "    // Desktop-wide capture tools freeze both the output and its source monitors.",
           "    // Expose the output half, where native windows and the tray are visible.",
-          "    const bool capture=wide && fg!=a.hwnd && ::IsWindowVisible(fg) && !::IsIconic(fg) &&",
+          "    bool spansOutputs=true;",
+          "    for(const RECT& v:a.cachedRects){",
+          "        if(::IsRectEmpty(&v) || wr.left>v.left || wr.top>v.top || wr.right<v.right || wr.bottom<v.bottom) {",
+          "            spansOutputs=false;break;",
+          "        }",
+          "    }",
+          "    const bool capture=spansOutputs && wide && fg!=a.hwnd && ::IsWindowVisible(fg) && !::IsIconic(fg) &&",
           "        wr.left<=r.left && wr.top<=r.top && wr.right>=r.right && wr.bottom>=r.bottom &&",
           "        wcscmp(cls,L\"Progman\") && wcscmp(cls,L\"WorkerW\") &&",
           "        (::GetWindowLongPtrW(fg,GWL_EXSTYLE)&WS_EX_TOPMOST)!=0;",
+          "    bool fullscreen=false;",
+          "    for(const RECT& monitor:a.cachedRects){",
+          "        if(!::IsRectEmpty(&monitor) && wr.left<=monitor.left && wr.top<=monitor.top &&",
+          "           wr.right>=monitor.right && wr.bottom>=monitor.bottom &&",
+          "           !(::GetWindowLongPtrW(fg,GWL_STYLE)&WS_CAPTION) &&",
+          "           wcscmp(cls,L\"WorkerW\") && wcscmp(cls,L\"Progman\")){fullscreen=true;break;}",
+          "    }",
           "    bool physical=fg!=a.hwnd && !wide && ::IsWindowVisible(fg) && !::IsIconic(fg) &&",
           "        wcscmp(cls,L\"Progman\") && wcscmp(cls,L\"WorkerW\") && wcscmp(cls,L\"Shell_TrayWnd\") &&",
           "        ::PtInRect(&r,POINT{(wr.left+wr.right)/2,(wr.top+wr.bottom)/2}) && ::IntersectRect(&hit,&wr,&r);",
@@ -507,7 +546,7 @@
           "        !wcscmp(cls,L\"TopLevelWindowForOverflowXamlIsland\") || !wcscmp(cls,L\"NotifyIconOverflowWindow\"));",
           "    if(fg!=a.candidate){a.candidate=fg;a.since=::GetTickCount64();}",
           "    if(physical && !shell && ::GetTickCount64()-a.since<85) return a.native!=nullptr;",
-          "    if(!wide && !a.confiner.centerLocked){",
+          "    if(!wide && !fullscreen && !a.confiner.centerLocked){",
           "        HWND bar=::FindWindowW(L\"Shell_TrayWnd\",nullptr);",
           "        HWND notify=bar?::FindWindowExW(bar,nullptr,L\"TrayNotifyWnd\",nullptr):nullptr;",
           "        RECT box{};",
@@ -580,6 +619,13 @@
         ]
       },
       {
+        "at": 136,
+        "remove": 0,
+        "insert": [
+          "    ::SetPropW(app->hwnd,L\"PaneKiteSuspended\",reinterpret_cast<HANDLE>(INT_PTR(suspended?(why==SuspendReason::Manual?1:2):0)));"
+        ]
+      },
+      {
         "at": 137,
         "remove": 0,
         "insert": [
@@ -611,7 +657,29 @@
         "at": 161,
         "remove": 0,
         "insert": [
-          "    case kPanelShot: if(app) CopyPanel(*app); return 0;"
+          "    case kPanelShot: return app && CopyPanel(*app);",
+          "    case WM_APP+0x31a: {",
+          "        if(!app || !app->managedKeys || app->specialized)return 0;",
+          "        if(wParam==1) {",
+          "            if(!app->printHook)app->printHook=::SetWindowsHookExW(WH_KEYBOARD_LL,PanelPrintKey,::GetModuleHandleW(nullptr),0);",
+          "            return app->printHook!=nullptr;",
+          "        }",
+          "        if(wParam==0){",
+          "            if(app->printHook && !::UnhookWindowsHookEx(app->printHook))return 0;",
+          "            app->printHook=nullptr;",
+          "            return 1;",
+          "        }",
+          "        if(wParam==2){",
+          "            if(app->session.IsSuspended() && app->session.Reason()!=SuspendReason::Manual)return 0;",
+          "            app->session.ToggleManual();",
+          "            return 1;",
+          "        }",
+          "        if(wParam==3 && !app->session.IsSuspended() && !app->confiner.centerDevice.empty()){",
+          "            if(app->native)ReturnToSplit(*app);",
+          "            return ::SendMessageW(hwnd,WM_HOTKEY,0x4459,0)==0;",
+          "        }",
+          "        return 0;",
+          "    }"
         ]
       },
       {
@@ -656,7 +724,7 @@
           "            if (app->session.IsSuspended()) app->session.PollInputDesktop();",
           "            if (app->session.IsSuspended() || app->specialized) return 0;",
           "            if (RouteForeground(*app)) return 0;",
-          "            if (app->confiner.centerLocked) app->confiner.Reapply();",
+          "            if (app->opt.confine) app->confiner.Reapply();",
           "            // Show the virtual portion of a desktop-wide screenshot overlay",
           "            // on the physical screen immediately, without taking its focus.",
           "            static HWND lastForeground = nullptr;",
@@ -674,7 +742,7 @@
           "                    ::SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0,",
           "                                   SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);",
           "            }",
-          "            if (desktopOverlay && app->opt.confine && !app->confiner.centerLocked) app->confiner.Reapply();",
+          "",
           "            return 0;",
           "        }"
         ]
@@ -695,6 +763,15 @@
         ]
       },
       {
+        "at": 424,
+        "remove": 0,
+        "insert": [
+          "    wchar_t managed[4]{};",
+          "    app.managedKeys=::GetEnvironmentVariableW(L\"PANEKITE_KEYS\",managed,4)==1 && managed[0]==L'2';",
+          "    CacheSegments(app);"
+        ]
+      },
+      {
         "at": 425,
         "remove": 0,
         "insert": [
@@ -705,7 +782,7 @@
           "            const auto& b=row[1].physRect;",
           "            const auto& c=row[2].physRect;",
           "            if(a.y==b.y && b.y==c.y && a.h==b.h && b.h==c.h && a.x+a.w==b.x && b.x+b.w==c.x) {",
-          "                if (::RegisterHotKey(app.hwnd,0x4459,MOD_CONTROL|MOD_ALT|MOD_NOREPEAT,VK_F9)) {",
+          "                if (app.managedKeys || ::RegisterHotKey(app.hwnd,0x4459,MOD_CONTROL|MOD_ALT|MOD_NOREPEAT,VK_F9)) {",
           "                    app.confiner.centerDevice=row[1].virtualDevice;",
           "                    app.confiner.centerLocked=false;",
           "                    ::SetPropW(app.hwnd,L\"TripleScreenCenter\",reinterpret_cast<HANDLE>(static_cast<INT_PTR>(2)));",
@@ -721,12 +798,10 @@
         "at": 447,
         "remove": 0,
         "insert": [
-          "    HHOOK printHook=nullptr;",
           "    if(!specializedActive){",
-          "        printHook=::SetWindowsHookExW(WH_KEYBOARD_LL,PanelPrintKey,::GetModuleHandleW(nullptr),0);",
-          "        bool print=printHook || ::RegisterHotKey(app.hwnd,0x4460,MOD_NOREPEAT,VK_SNAPSHOT)!=FALSE;",
-          "        ::RegisterHotKey(app.hwnd,0x4461,MOD_NOREPEAT|MOD_CONTROL|MOD_ALT,VK_SNAPSHOT);",
-          "        ::SetPropW(app.hwnd,L\"PaneKitePrint\",reinterpret_cast<HANDLE>(INT_PTR(print?1:2)));",
+          "        if(app.managedKeys)::SetPropW(app.hwnd,L\"PaneKiteKeys\",reinterpret_cast<HANDLE>(INT_PTR(2)));",
+          "        else ::RegisterHotKey(app.hwnd,0x4461,MOD_NOREPEAT|MOD_CONTROL|MOD_ALT,VK_SNAPSHOT);",
+          "        ::SetPropW(app.hwnd,L\"PaneKitePrint\",reinterpret_cast<HANDLE>(INT_PTR(1)));",
           "    }",
           "    ::SetTimer(app.hwnd,0x4459,16,nullptr);"
         ]
@@ -743,7 +818,7 @@
         "remove": 0,
         "insert": [
           "    ::KillTimer(app.hwnd,0x4459);",
-          "    if(printHook)::UnhookWindowsHookEx(printHook);",
+          "    if(app.printHook)::UnhookWindowsHookEx(app.printHook);",
           "    ::UnregisterHotKey(app.hwnd,0x4460); ::UnregisterHotKey(app.hwnd,0x4461);",
           "    ::UnregisterHotKey(app.hwnd,0x4459);",
           "    ::RemovePropW(app.hwnd,L\"TripleScreenCenter\");"
@@ -762,8 +837,17 @@
   {
     "path": "compositor/src/SessionWatcher.cpp",
     "before": "9B240885025E0638C1C653B3C3FA2FCA746E8F7312E3B7E6DCE02AB0E09E07FE",
-    "after": "BB8CA0E150D369E2480B670340E7F0C4BA0CF31C8FA49B32E1B2A60E8CA2EF67",
+    "after": "F273E71B6DDEB854B2158C2A0C2073FFC54D2777B1D27667EB722085D4A09B0D",
     "edits": [
+      {
+        "at": 114,
+        "remove": 1,
+        "insert": [
+          "    wchar_t mode[4]{};",
+          "    bool managed=::GetEnvironmentVariableW(L\"PANEKITE_KEYS\",mode,4)==1 && mode[0]==L'2';",
+          "    m_hotkeyRegistered = !managed && ::RegisterHotKey(hwnd, kHotkeyId,"
+        ]
+      },
       {
         "at": 158,
         "remove": 0,

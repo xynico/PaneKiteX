@@ -1,0 +1,37 @@
+#include <windows.h>
+#include <vector>
+#include <cassert>
+#include <cstdio>
+#include <random>
+struct PhysRect{int x,y,w,h;};
+struct SegmentConfig{PhysRect physRect;};
+struct App{struct Config{std::vector<SegmentConfig> segments;} config; RECT physicalRect;std::vector<RECT> cachedRects;};
+__MAP_FUNCTION__
+int main(){
+ std::mt19937 rng(12345);int n=0;
+ for(int l=0;l<9;l++)for(int m=0;m<4;m++){
+   int w=3840,h=(l==4||l==6||l==7)?2160:1080;
+   int b=m? -3840:0,t=m==1?-1080:0;
+   App a{}; a.physicalRect={b,t,b+w,t+h};
+   int ox=m?-660:3840,oy=m==2?-2160:0,k=m==3?2:1;
+   auto add=[&](int x,int y,int width,int height){
+     a.config.segments.push_back({{x,y,width,height}});
+     a.cachedRects.push_back({ox+k*x,oy+k*y,ox+k*(x+width),oy+k*(y+height)});
+   };
+   if(l<3){int s=l==0?660:l==1?960:640;add(s,0,w-2*s,h);add(0,0,s,h);add(w-s,0,s,h);}
+   else if(l==6){add(0,0,1920,h);add(1920,0,1920,1080);add(1920,1080,1920,1080);}
+   else{
+     int c=l==4?1:l==5?3:l==8?4:2,r=l==4||l==7?2:1;
+     for(int i=0;i<r;i++)for(int j=0;j<c;j++)add(j*w/c,i*h/r,w/c,h/r);
+   }
+   auto check=[&](int x,int y){
+     POINT p{b+x,t+y},q{},back{};
+     assert(MapPoint(a,p,q,false));assert(q.x==ox+k*x && q.y==oy+k*y);
+     assert(MapPoint(a,q,back,true));assert(p.x==back.x && p.y==back.y);n++;
+   };
+   for(int i=0;i<10000;i++)check(rng()%w,rng()%h);
+   for(auto& seg:a.config.segments){auto s=seg.physRect;for(int x:{s.x,s.x+s.w-1})for(int y:{s.y,s.y+s.h-1})check(x,y);}
+   POINT q{};assert(!MapPoint(a,{b+w,t},q,false));assert(!MapPoint(a,{b,t-1},q,false));
+ }
+ printf("PASS 9 layouts x 4 spaces, %d points\n",n);
+}
