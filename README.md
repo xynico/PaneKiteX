@@ -1,6 +1,6 @@
 # 屏鸢 · PaneKiteX
 
-[简体中文](#zh-cn) · [English](#en)
+[简体中文](#zh-cn) · [English](#en) · [MIT + NO CLAUDE · MITNC-1.0](LICENSE)
 
 <a id="zh-cn"></a>
 ## 简体中文
@@ -68,6 +68,10 @@ dotnet build -c Release -p:EngineDir="D:\Apps\DesktopSplitter" -o ..\panel
 Start-Process .\PaneKiteX.exe -ArgumentList "--check --snapshot" -Wait
 Get-Content .\check.txt
 ~~~
+
+### 许可证
+
+本项目的原创代码、文档和图标采用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)。这是附带排除条款的源码可用许可证。第 2 条界定了 Anthropic 等被排除方及相关权利保留。再分发时请保留版权声明、许可条款和排除条款。第三方依赖及上游 DesktopSplitter 仍适用各自的许可条件。
 
 ### 项目关系
 
@@ -151,6 +155,10 @@ From a writable preview output folder, run the self-check and look for PASS in c
 Start-Process .\PaneKiteX.exe -ArgumentList "--check --snapshot" -Wait
 Get-Content .\check.txt
 ~~~
+
+### License
+
+The original code, documentation, and icons in this repository are available under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). This source-available license excludes Anthropic and other parties defined in Section 2. Redistributors must retain the copyright notice, permission notice, and exclusion terms. Third-party dependencies and the upstream DesktopSplitter project remain subject to their own terms.
 
 ### Project and support
 

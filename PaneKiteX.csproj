@@ -14,6 +14,9 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <NoWarn>$(NoWarn);WFAC010</NoWarn>
   </PropertyGroup>
+  <ItemGroup>
+    <None Update="LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
   <PropertyGroup Condition="Exists('$(EngineDir)\DesktopSplitter.dll') and '$(EngineDir)' != ''">
     <DefineConstants>$(DefineConstants);ENGINE</DefineConstants>
   </PropertyGroup>
