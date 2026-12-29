@@ -32,20 +32,29 @@
       <Grid Name="Preview" Height="153" Margin="0,14,0,0"/>
      </StackPanel>
     </Border>
-    <DockPanel><TextBlock Text="区域尺寸 · 像素" Foreground="#B4C8DE"/><TextBlock Text="按屏幕位置排列，青色为主屏" HorizontalAlignment="Right" Foreground="#B4C8DE"/></DockPanel>
+    <DockPanel><TextBlock Text="区域尺寸 · 像素" Foreground="#B4C8DE"/><TextBlock Text="按屏幕位置排列，青色为主要区域" HorizontalAlignment="Right" Foreground="#B4C8DE"/></DockPanel>
     <UniformGrid Rows="1" Name="Sizes" Margin="0,8,0,8"/>
     <TextBlock Name="Note" TextWrapping="Wrap" Foreground="#FFCC85"/>
    </StackPanel>
   </ScrollViewer>
   <StackPanel Grid.Row="2">
-   <TextBlock Name="Status" TextWrapping="Wrap" Margin="0,10" Foreground="#B4C8DE"/>
-   <DockPanel>
-    <Button Name="Apply" Background="#48E3CB" Foreground="#101D35" FontWeight="Bold" Content="应用分屏"/>
-    <Button Name="Back" Content="恢复单屏"/>
+   <Expander Header="设置" Foreground="#B4C8DE" Name="Settings">
+    <StackPanel Margin="0,10,0,0">
+    <CheckBox Name="Stable" Foreground="White" IsChecked="True" Content="实体屏为系统主屏（应用后生效，减少授权时切屏）"/>
+    <TextBlock Margin="0,7" Foreground="#B4C8DE" Text="Ctrl + Alt + F9  切换中屏锁鼠      Ctrl + Alt + F8  恢复单屏"/>
+    <WrapPanel>
+    <Button Name="Install" Content="打开安装包" ToolTip="选择程序后先恢复单屏，再由 Windows 正常打开。安装结束后点应用分屏。" IsEnabled="False"/>
     <Button Name="Defaults" Content="重置尺寸"/>
     <Button Name="Tray" Content="收至托盘"/>
-    <TextBlock Text="Ctrl + Alt + F8  恢复单屏" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="#AABFDA" FontSize="12"/>
-   </DockPanel>
+    <Button Name="Quit" Content="退出并复位"/>
+    </WrapPanel>
+    </StackPanel>
+   </Expander>
+   <TextBlock Name="Status" TextWrapping="Wrap" Margin="0,10" Foreground="#B4C8DE"/>
+   <UniformGrid Columns="2">
+    <Button Name="Apply" Background="#48E3CB" Foreground="#101D35" FontWeight="Bold" Content="应用"/>
+    <Button Name="Back" Content="复位" ToolTip="恢复单屏"/>
+   </UniformGrid>
   </StackPanel>
  </Grid>
 </Window>

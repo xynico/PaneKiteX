@@ -1,3 +1,20 @@
+# 屏鸢 PaneKiteX 1.1.0 测试报告 / Test report
+
+Windows 11 Pro x64，N49A 3840 × 1080，120 Hz。三列为 660、2520、660 像素，实体屏为系统主屏。配套后端按 BACKEND.md 构建。下方 1.0.0 记录只用于历史对照。
+
+| 检查 / Check | 本机观察 / Observation |
+| --- | --- |
+| 构建 / Build | Panel、Preview 均为 0 错误、0 警告。预览自检 PASS。后端 13 个文件改动前后均核对 SHA-256，并验证重复运行不会再次修改。 |
+| 后台 / Tray | 关闭窗口保留合成进程，再次打开只有一个实例。通知区随宽度变化更新，模拟点击展开隐藏图标。 |
+| 鼠标 / Pointer | 三个任务栏分别模拟右键和 Esc，前后坐标一致。Alt+Tab 往返保留相同物理像素。默认跨屏，F9 组合键锁中屏再释放。 |
+| 截图 / Capture | 普通前台下模拟 Print Screen 和备用键均更新剪贴板，3840 × 1080。高权限窗口前台时模拟按键被阻止，直接测试截图处理后 300 个采样点与对应窗口画面一致。 |
+| 窗口 / Windows | 按可见边界检测任务管理器左右两侧，外侧 2 像素命中合成器，内侧命中应用。雷蛇安装器在前一轮通过 Alt+Tab 切到前台，未安装软件。 |
+| 全屏模拟 / Simulation | 高权限窗口持有焦点的首次模拟 0/12。普通桌面重测 2520 × 1080 无边框窗口，焦点、弹窗命中及关闭 12/12，采样未发现合成器隐藏。 |
+| 限制 / Limits | 未测试 PUBG 独占全屏、高权限前台下真实键盘触发、UAC 指针定位或实际闪烁程度。无法据此保证无闪烁。 |
+
+Normal desktop key simulation produced 3840 × 1080 images. The elevated window check verified image content through the capture handler, not physical key delivery. All 12 borderless foreground cycles passed on the ordinary desktop. This does not establish exclusive fullscreen, secure desktop or frame pacing behavior.
+
+---
 # 屏鸢 PaneKiteX 1.0.0 测试报告
 
 **结论**　中文面板在一台 Windows 11 专业版电脑上完成 21:9 三屏配置、保留、锁定切换、恢复及超时回退。没有进行跨设备兼容性认证。

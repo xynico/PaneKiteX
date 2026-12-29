@@ -7,9 +7,15 @@
 
 Windows 超宽屏中文控制面板。把游戏放在中间，两侧留给聊天和资料。支持编辑各区分辨率、预览主屏位置、确认分屏和一键还原。
 
-[下载 v1.0.0](https://github.com/xynico/PaneKiteX/releases/tag/v1.0.0) · [实机测试报告](TESTING.md) · [反馈问题](https://github.com/xynico/PaneKiteX/issues)
+[下载 v1.1.0](https://github.com/xynico/PaneKiteX/releases/tag/v1.1.0) · [实机测试报告](TESTING.md) · [反馈问题](https://github.com/xynico/PaneKiteX/issues)
 
-![屏鸢中文面板，青色区域为中间主屏](panel.png)
+![屏鸢中文面板，青色区域为中间区域](panel.png)
+
+**[更新日志](CHANGELOG.md) · [后端升级指南](BACKEND.md)**
+
+仅更新面板不会改变截图、鼠标或通知区。请使用同版后端改动包，在自己的 DesktopSplitter 源码副本上应用并重新编译。实体屏仍承担显示输出，Windows 会同时列出实体屏和虚拟屏。三列解锁状态下可在实体屏右下角使用通知区。
+
+分屏时单按 Print Screen 将当前实体画面复制到剪贴板。备用键为 Ctrl + Alt + Print Screen，或右键屏鸢托盘图标，选择「5 秒后截取实体屏到剪贴板」。其他截图工具可能仍会截取所有显示器。此功能不截取 UAC 安全桌面。
 
 ### 选择下载包
 
@@ -17,33 +23,34 @@ Windows 超宽屏中文控制面板。把游戏放在中间，两侧留给聊天
 | --- | --- | --- |
 | PaneKiteX-Preview-x64.zip | 只想体验、尚未配置驱动 | 只能预览和编辑，按模拟 3840 × 1080 计算 |
 | PaneKiteX-Panel-x64.zip | 已有兼容的 DesktopSplitter 0.5.6 后端 | 能，依赖另行安装的后端、合成器和虚拟显示驱动 |
+| PaneKiteX-BackendChanges.zip | 配套后端改动、校验脚本和说明 | 仅修改另备的匹配版本源码 |
 | SHA256SUMS.txt | 核对上述压缩包 | 用 PowerShell 的 Get-FileHash 核对 SHA-256 |
 
-**两个包都不包含驱动。** 需要 Windows x64 和 [.NET 8 桌面运行时 x64](https://dotnet.microsoft.com/download/dotnet/8.0)。发布包未做代码签名。请从本仓库下载，核对校验值，不要导入来历不明的证书。
+**发行包均不包含驱动。** 需要 Windows x64 和 [.NET 8 桌面运行时 x64](https://dotnet.microsoft.com/download/dotnet/8.0)。发布包未做代码签名。请从本仓库下载，核对校验值，不要导入来历不明的证书。
 
 ### 安装与首次使用
 
 1. 预览版解压至独立目录，双击 PaneKiteX.exe。仅使用预览版可以跳过其余步骤。
 2. 完整面板需要先准备 [DesktopSplitter 后端](https://github.com/swiiftex/DesktopSplitter/tree/25043a827138b48b6a09f06ead40ba340af60c82)。先查看[上游构建与安装说明](https://github.com/swiiftex/DesktopSplitter/blob/25043a827138b48b6a09f06ead40ba340af60c82/docs/BUILDING.md)。请先在原面板验证分屏和还原正常，关闭实验性隐藏物理屏功能。未经测试的版本可能不兼容。
 3. 恢复单屏并从托盘退出原控制程序。将 Panel 压缩包内的四个 PaneKiteX 程序文件一并解压到可信后端目录，与 DesktopSplitter.dll 和 dscomp.exe 同级。保留后端原文件，不要同时运行两套面板。
-4. 启动 PaneKiteX.exe，选择显示器与布局。青色为主屏。修改尺寸后确认总宽高能铺满屏幕，点「应用分屏」。
-5. 检查三块画面和鼠标，再点「保留分屏」。15 秒内不确认将还原此前布局。退出前可点「恢复单屏」。要保留分屏运行，请用「收至托盘」，双击托盘图标返回。
+4. 启动 PaneKiteX.exe，选择显示器与布局。青色为主要区域。默认由定制后端保持实体屏为系统主屏，设置中可关闭。修改尺寸后确认总宽高能铺满屏幕，点「应用」。
+5. 检查三块画面和鼠标，再点「保留分屏」。15 秒内不确认将还原此前布局。退出前可点「复位」。关闭窗口后保留分屏，双击托盘图标返回。「设置」中可打开安装包、重置尺寸或退出并复位。
 6. 更新或移除时，先恢复单屏并退出，删除 PaneKiteX 开头的四个程序文件即可。后端与驱动独立维护，删除面板不会卸载驱动。
 
 ### 预设与快捷键
 
 在 3840 × 1080 面板上，各区高度均为 1080 像素。
 
-| 启动参数 | 左 | 中间主屏 | 右 |
+| 启动参数 | 左 | 中间区域 | 右 |
 | --- | ---: | ---: | ---: |
 | 默认或 --exact | 660 | 2520（严格 21:9） | 660 |
 | --standard | 960 | 1920（16:9） | 960 |
 | --three | 640 | 2560（64:27） | 640 |
 
-启动参数只选择预设，仍需手动点「应用分屏」。还可以选择左右双屏、上下双屏、三列等宽、左大右双、四宫格、四列等宽。单区宽高各至少 640 像素。上下两排要求屏幕高度至少 1280 像素。宽度不足时，请更改布局。宽高输入框按位置排列，左大右双按左、右上、右下排列。
+启动参数只选择预设，仍需手动点「应用」。还可以选择左右双屏、上下双屏、三列等宽、左大右双、四宫格、四列等宽。单区宽高各至少 640 像素。上下两排要求屏幕高度至少 1280 像素。宽度不足时，请更改布局。宽高输入框按位置排列，左大右双按左、右上、右下排列。
 
 - **Ctrl + Alt + F8** 由面板注册，恢复单屏。快捷键被占用时，面板会阻止应用新布局。
-- **Ctrl + Alt + F9** 由支持中屏锁定的定制合成器提供。三列默认锁定，再按可跨屏。只有面板右上角出现锁定或跨屏提示时才可用。原版上游合成器不保证具备此功能。
+- **Ctrl + Alt + F9** 由支持中屏锁定的定制合成器提供。三列默认可跨屏，按一次锁定中屏，再按解锁。只有面板右上角出现锁定或跨屏提示时才可用。原版上游合成器不保证具备此功能。
 - **Alt + Tab** 用于切换窗口。若窗口不可见，先尝试 Win + Shift + 左右方向键，必要时用 F8 组合键恢复。
 
 ### 使用限制
@@ -86,9 +93,15 @@ Get-Content .\check.txt
 
 PaneKiteX is a Chinese-language control panel for ultrawide monitors on Windows. Keep your game on the center display and use the side displays for chat or reference material. You can edit each display’s resolution, preview the layout, and restore a single desktop with a shortcut.
 
-[Download v1.0.0](https://github.com/xynico/PaneKiteX/releases/tag/v1.0.0) · [Hardware test report (Chinese)](TESTING.md) · [Report an issue](https://github.com/xynico/PaneKiteX/issues)
+[Download v1.1.0](https://github.com/xynico/PaneKiteX/releases/tag/v1.1.0) · [Hardware test report (Chinese)](TESTING.md) · [Report an issue](https://github.com/xynico/PaneKiteX/issues)
 
-![PaneKiteX preview with the primary display highlighted in turquoise](panel.png)
+**[Release notes](CHANGELOG.md) · [Backend upgrade guide](BACKEND.md)**
+
+Rebuild your own DesktopSplitter checkout with the matching change set for pointer mapping, capture and tray support. Windows still lists the physical output alongside the virtual displays. Unlock the center to reach the notification area.
+
+During a split, Print Screen copies the visible physical display to the clipboard. Use Ctrl + Alt + Print Screen or the five-second capture in the tray menu as a fallback. Other capture tools may include every display. Secure desktop capture is unsupported.
+
+![PaneKiteX preview with the main region highlighted in turquoise](panel.png)
 
 ### Choose a download
 
@@ -96,9 +109,10 @@ PaneKiteX is a Chinese-language control panel for ultrawide monitors on Windows.
 | --- | --- | --- |
 | PaneKiteX-Preview-x64.zip | Anyone exploring layouts without a driver | Simulates a 3840 × 1080 monitor. Editing the preview leaves your Windows desktop unchanged. |
 | PaneKiteX-Panel-x64.zip | Users with a compatible DesktopSplitter 0.5.6 installation | Applies layouts through a separately installed backend, compositor, and virtual display driver. |
-| SHA256SUMS.txt | Anyone verifying a download | Lists the SHA-256 hashes for both archives. Compare them with the output of PowerShell’s Get-FileHash. |
+| PaneKiteX-BackendChanges.zip | Backend changes and verification script | Requires a separate source checkout and rebuild. |
+| SHA256SUMS.txt | Anyone verifying a download | Lists the SHA-256 hashes for all archives. Compare them with the output of PowerShell’s Get-FileHash. |
 
-**Neither archive includes a driver.** Both require Windows x64 and the [.NET 8 Desktop Runtime for x64](https://dotnet.microsoft.com/download/dotnet/8.0). The binaries are unsigned. Download from this repository, verify the hashes, and avoid importing certificates from unknown sources.
+**No archive includes a driver.** The apps require Windows x64 and the [.NET 8 Desktop Runtime for x64](https://dotnet.microsoft.com/download/dotnet/8.0). The binaries are unsigned. Download from this repository, verify the hashes, and avoid importing certificates from unknown sources.
 
 ### Install and get started
 
@@ -110,27 +124,27 @@ The interface is in Chinese. The steps below pair the buttons you see on screen 
 
 1. Prepare the [DesktopSplitter backend](https://github.com/swiiftex/DesktopSplitter/tree/25043a827138b48b6a09f06ead40ba340af60c82) using the [upstream build and installation guide](https://github.com/swiiftex/DesktopSplitter/blob/25043a827138b48b6a09f06ead40ba340af60c82/docs/BUILDING.md). Verify that splitting and restoring work in the original panel. Turn off experimental physical display hiding. Other backend versions may be incompatible.
 2. Restore a single display and exit the original controller from the system tray. Extract all four PaneKiteX program files from the Panel archive into the trusted backend folder beside DesktopSplitter.dll and dscomp.exe. Keep the existing backend files. Run only one controller at a time.
-3. Open PaneKiteX.exe. Choose **物理显示器** (physical monitor) and **布局预设** (layout preset). Turquoise marks the primary display. Check that the regions fill the entire screen, then select **应用分屏** (Apply split).
+3. Open PaneKiteX.exe. Choose **物理显示器** (physical monitor) and **布局预设** (layout preset). Turquoise marks the main region. The updated local backend keeps the physical display primary by default. Check that the regions fill the entire screen, then select **应用** (Apply split).
 4. Check the picture and mouse movement across the displays. Select **保留分屏** (Keep split) within 15 seconds or the previous layout returns automatically.
-5. Select **恢复单屏** (Restore single display) to undo the split. To keep the split active in the background, choose **收至托盘** (Minimize to tray). Double-click the tray icon to reopen the panel.
+5. Select **复位** (Restore single display) to undo the split. Closing the window keeps the split running in the tray. Choose 设置 → 退出并复位 to exit. Double-click the tray icon to reopen the panel.
 6. To update or remove the panel, restore a single display, exit, and replace or delete the four files beginning with PaneKiteX. The backend and driver remain installed.
 
 ### Presets and shortcuts
 
 On a 3840 × 1080 monitor, each of these three-column presets uses the full 1080-pixel height. The table shows widths in pixels.
 
-| Launch option | Left | Center (primary) | Right |
+| Launch option | Left | Center | Right |
 | --- | ---: | ---: | ---: |
 | Default or --exact | 660 | 2520 (exact 21:9) | 660 |
 | --standard | 960 | 1920 (16:9) | 960 |
 | --three | 640 | 2560 (64:27) | 640 |
 
-Launch options select a preset. Click **应用分屏** (Apply split) to activate it. Other layouts include side-by-side or stacked pairs, three or four equal columns, a large left display with two stacked on the right, and a 2 × 2 grid.
+Launch options select a preset. Click **应用** (Apply split) to activate it. Other layouts include side-by-side or stacked pairs, three or four equal columns, a large left display with two stacked on the right, and a 2 × 2 grid.
 
 Each region must be at least 640 pixels wide and 640 pixels tall. Two rows require at least 1280 pixels of screen height. Choose a different layout if the screen is too narrow. Size fields follow the display positions. For the asymmetric layout, enter sizes in left, upper-right, lower-right order.
 
 - **Ctrl + Alt + F8** restores a single display. If another application has claimed the shortcut, PaneKiteX blocks new splits.
-- **Ctrl + Alt + F9** toggles the mouse lock with a compatible custom compositor. Three-column layouts start locked to the center. Look for **鼠标已锁中屏** (center locked) or **可自由跨屏** (free movement) in the upper-right corner. The stock upstream compositor may lack this feature.
+- **Ctrl + Alt + F9** toggles the mouse lock with a compatible custom compositor. Three-column layouts start unlocked. Look for **鼠标已锁中屏** (center locked) or **可自由跨屏** (free movement) in the upper-right corner. The stock upstream compositor may lack this feature.
 - **Alt + Tab** switches windows. If a window is out of view, try **Win + Shift + Left/Right Arrow** to move it to another display. Use **Ctrl + Alt + F8** if needed.
 
 ### Limitations

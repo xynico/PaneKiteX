@@ -1,0 +1,918 @@
+[
+  {
+    "path": "app/App.xaml.cs",
+    "before": "604738BECCED76CDE6E4022CCF0BBBE80CFBCAC5669ABF7C0E38F388DE6246EF",
+    "after": "F6D1E576F30ABB1F0FC2A006D3279F5A8B62CA04F2EEC9F843A1DFB6254CA523",
+    "edits": [
+      {
+        "at": 23,
+        "remove": 0,
+        "insert": [
+          "        if (e.Args.Contains(\"--probe\")) {",
+          "            var lines = new List<string>();",
+          "            try {",
+          "                ",
+          "                foreach(int side in new[]{640,660,960}) {",
+          "                    int mid = 3840 - 2*side;",
+          "                    var layout=Models.LayoutDefinition.FromKind(side==640?Models.LayoutKind.WideCenter:side==660?Models.LayoutKind.ExactCenter:Models.LayoutKind.SixteenNineCenter);",
+          "                    var rects=Models.LayoutGeometry.ComputePhysRects(layout,3840,1080,layout.ComputeDefaultSegmentSizes(3840,1080));",
+          "                    lines.Add(layout.Name);",
+          "                    lines.Add(string.Join(\" \",rects));",
+          "                    if(rects[0]!=new Models.PixelRect(side,0,mid,1080) || rects[1]!=new Models.PixelRect(0,0,side,1080) || rects[2]!=new Models.PixelRect(side+mid,0,side,1080)) throw new Exception(\"Layout failed\");",
+          "                }",
+          "                lines.Add(\"Geometry PASS\");",
+          "                foreach(var m in Interop.DisplayConfig.Enumerate())",
+          "                    lines.Add($\"{m.DeviceName} {m.FriendlyName} {m.PositionX},{m.PositionY} {m.CurrentWidth}x{m.CurrentHeight} {m.CurrentRefreshMillihertz}mHz max={m.MaxRefreshMillihertz} primary={m.IsPrimary} virtual={m.IsDeskSplitVirtual}\");",
+          "            } catch(Exception ex) {lines.Add(ex.ToString());}",
+          "            System.IO.File.WriteAllLines(System.IO.Path.Combine(AppContext.BaseDirectory,\"probe.txt\"),lines);",
+          "            Shutdown(); return;",
+          "        }"
+        ]
+      },
+      {
+        "at": 58,
+        "remove": 1,
+        "insert": [
+          "        if (e.Args.Contains(\"--standard\") || e.Args.Contains(\"--trial\") || e.Args.Contains(\"--three\") || e.Args.Contains(\"--exact\"))",
+          "            _ = RunTripleAsync(e.Args.Contains(\"--trial\"), e.Args.Contains(\"--exact\") ? Models.LayoutKind.ExactCenter : e.Args.Contains(\"--standard\") ? Models.LayoutKind.SixteenNineCenter : Models.LayoutKind.WideCenter);",
+          "        else _ = _viewModel.AutoApplyOnStartupAsync();",
+          "    }",
+          "",
+          "    private async Task RunTripleAsync(bool trial, Models.LayoutKind preset)",
+          "    {",
+          "        var vm = _viewModel!;",
+          "        var path = System.IO.Path.Combine(AppContext.BaseDirectory, \"display-test.log\");",
+          "        await Task.Delay(900);",
+          "        try {",
+          "            var screen = vm.Monitors.Single(m => m.CurrentWidth == 3840 && m.CurrentHeight == 1080 && m.IsPrimary);",
+          "            vm.SelectedMonitor = screen;",
+          "            vm.SelectedLayout = vm.Layouts.Single(l => l.Kind == preset);",
+          "            vm.ResetSegmentsCommand.Execute(null);",
+          "            if (!vm.CanApply) throw new InvalidOperationException(\"Layout unavailable.\");",
+          "            await vm.ApplyAsync(promptToConfirm: !trial);",
+          "            System.IO.File.WriteAllText(path, vm.StatusText);",
+          "            if (trial) await Task.Delay(18000);",
+          "        } catch (Exception ex) {",
+          "            System.IO.File.WriteAllText(path, vm.StatusText + ex.ToString());",
+          "        } finally {",
+          "            if (trial) { await vm.RevertAsync(); System.IO.File.AppendAllText(path, vm.StatusText); ExitApplication(); }",
+          "        }"
+        ]
+      },
+      {
+        "at": 98,
+        "remove": 0,
+        "insert": [
+          "",
+          "",
+          ""
+        ]
+      }
+    ]
+  },
+  {
+    "path": "app/MainWindow.xaml.cs",
+    "before": "F8791F136C081ABDD8BEFAD3C87102E3F99ADCA5B194C3626F25BD0C1E1A69A6",
+    "after": "FEB44888FEBB84F8FFBBFDB66A270770745DE822ED10990E1DB9C188A2AC8D17",
+    "edits": [
+      {
+        "at": 15,
+        "remove": 0,
+        "insert": [
+          "    [System.Runtime.InteropServices.DllImport(\"user32.dll\",CharSet=System.Runtime.InteropServices.CharSet.Unicode)]",
+          "    static extern IntPtr FindWindowW(string className,string? title);",
+          "    [System.Runtime.InteropServices.DllImport(\"user32.dll\",CharSet=System.Runtime.InteropServices.CharSet.Unicode)]",
+          "    static extern IntPtr GetPropW(IntPtr hwnd,string key);"
+        ]
+      },
+      {
+        "at": 30,
+        "remove": 0,
+        "insert": [
+          "        var statusTimer=new DispatcherTimer {Interval=TimeSpan.FromMilliseconds(300)};",
+          "        statusTimer.Tick+=(_,_)=>{",
+          "            if(!IsVisible) return;",
+          "            var h=FindWindowW(\"DeskSplitCompositorWindow\",null);",
+          "            LockHint.Text=(h==IntPtr.Zero?0:GetPropW(h,\"TripleScreenCenter\").ToInt32()) switch {",
+          "                1=>\"已锁中屏 · Ctrl+Alt+F9 解锁\",",
+          "                2=>\"自由跨屏 · Ctrl+Alt+F9 锁定\",",
+          "                3=>\"Ctrl+Alt+F9 被占用，未锁定\",",
+          "                _=>\"三列默认锁中屏 · Ctrl+Alt+F9\"",
+          "            };",
+          "        };",
+          "        statusTimer.Start();",
+          "        Closed+=(_,_)=>statusTimer.Stop();"
+        ]
+      },
+      {
+        "at": 134,
+        "remove": 0,
+        "insert": [
+          "    [System.Runtime.InteropServices.DllImport(\"user32.dll\")]",
+          "    private static extern bool RegisterHotKey(IntPtr h, int id, uint modifiers, uint key);",
+          "    private async Task ReturnToPhysicalAsync() {",
+          "        for(int i=0; i<150 && _viewModel.IsBusy; i++) {",
+          "            foreach(var c in Application.Current.Windows.OfType<CountdownWindow>().ToArray()) c.CancelSplit();",
+          "            await Task.Delay(150);",
+          "        }",
+          "        if (!_viewModel.IsBusy && Interop.DisplayConfig.EnumerateVirtual().Count>0)",
+          "            await _viewModel.RevertAsync();",
+          "    }"
+        ]
+      },
+      {
+        "at": 138,
+        "remove": 0,
+        "insert": [
+          "        {"
+        ]
+      },
+      {
+        "at": 139,
+        "remove": 0,
+        "insert": [
+          "            bool ok=RegisterHotKey(source.Handle,0x4433,0x4003,0x77);",
+          "            _viewModel.AppendStatus(ok ? \"Ctrl+Alt+F8: restore single display\" : \"Ctrl+Alt+F8 unavailable\");",
+          "            if(ok) Title += \"   |   Ctrl+Alt+F8 恢复单屏\";",
+          "        }"
+        ]
+      },
+      {
+        "at": 143,
+        "remove": 0,
+        "insert": [
+          "        if (msg==0x312 && wParam.ToInt32()==0x4433) {",
+          "            handled=true;",
+          "            Dispatcher.InvokeAsync(ReturnToPhysicalAsync);",
+          "        }"
+        ]
+      },
+      {
+        "at": 214,
+        "remove": 0,
+        "insert": [
+          "",
+          ""
+        ]
+      }
+    ]
+  },
+  {
+    "path": "app/Models/LayoutDefinition.cs",
+    "before": "D342CEDE16256C896A9BF7FBC6B291DDE1FF52C2D984E2647AB404E75488DF4B",
+    "after": "1991F629416248F90FF0DDD0DDB8393F6F2DAC0473EF301F54F742F3384D1DC1",
+    "edits": [
+      {
+        "at": 16,
+        "remove": 0,
+        "insert": [
+          "    ExactCenter = 7,",
+          "    WideCenter = 8,"
+        ]
+      },
+      {
+        "at": 228,
+        "remove": 2,
+        "insert": [
+          "        MakeCustom(LayoutKind.ExactCenter, \"中屏 21:9\", \"660 + 2520 + 660\", 3, 1,",
+          "            new[] { 0, 1 }, Array.Empty<int>(),",
+          "            (w,h)=>CenterSizes(w,h,7.0/3),",
+          "            new LayoutCell(11.0/64,0,42.0/64,1,1,0,1,1),",
+          "            new LayoutCell(0,0,11.0/64,1,0,0,1,1),",
+          "            new LayoutCell(53.0/64,0,11.0/64,1,2,0,1,1)),",
+          "",
+          "        MakeCustom(LayoutKind.WideCenter, \"游戏宽屏 2560\", \"640 + 2560 + 640\", 3, 1,",
+          "            new[] { 0, 1 }, Array.Empty<int>(),",
+          "            (w,h)=>CenterSizes(w,h,64.0/27),",
+          "            new LayoutCell(1.0/6,0,4.0/6,1,1,0,1,1),",
+          "            new LayoutCell(0,0,1.0/6,1,0,0,1,1),",
+          "            new LayoutCell(5.0/6,0,1.0/6,1,2,0,1,1)),",
+          "        MakeCustom(LayoutKind.SixteenNineCenter, \"中屏 16:9\",",
+          "             \"960 + 1920 + 960\", 3, 1,"
+        ]
+      },
+      {
+        "at": 251,
+        "remove": 0,
+        "insert": [
+          "    private static IReadOnlyList<(int Width,int Height)> CenterSizes(int w,int h,double ratio)",
+          "    {",
+          "        int center=Math.Min((int)Math.Round(h*ratio),w-2*LayoutGeometry.MinSegmentDimension);",
+          "        if(center<LayoutGeometry.MinSegmentDimension) return SixteenNineCenterDefaults(w,h);",
+          "        int left=(w-center)/2;",
+          "        return new[]{(center,h),(left,h),(w-center-left,h)};",
+          "    }"
+        ]
+      },
+      {
+        "at": 256,
+        "remove": 0,
+        "insert": [
+          ""
+        ]
+      }
+    ]
+  },
+  {
+    "path": "app/Services/ApplyService.cs",
+    "before": "41B4746FD606628D9B733FCEF864B4D68233058B8A6D420F82EB75909F0ACC44",
+    "after": "8A64FEBA71F2BD293DBF52A454009F3E838A12DA1A07B522E3BD6F1FA78F530F",
+    "edits": [
+      {
+        "at": 258,
+        "remove": 1,
+        "insert": [
+          "        bool stablePrimary = !request.HidePhysicalDisplay &&",
+          "            Environment.GetEnvironmentVariable(\"PANEKITE_PHYSICAL_PRIMARY\") == \"1\";",
+          "        string appliedPrimaryDevice = stablePrimary ? physicalNow.DeviceName : virtualMonitors[0].DeviceName;"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "app/Services/CompositorLauncher.cs",
+    "before": "5E3F7E6E17DA203D440A86AE3867CD78D12F2B51DDAAAF0389EA6147B059969A",
+    "after": "CE254B294DE67FC41B74176692D212B1ADAABEF3EDF538BD1908A46C5978FCBC",
+    "edits": [
+      {
+        "at": 216,
+        "remove": 0,
+        "insert": [
+          "        bool trace = Environment.GetCommandLineArgs().Contains(\"--trial\");",
+          "        if (trace) { psi.ArgumentList.Add(\"--verbose\"); psi.RedirectStandardError = true; }"
+        ]
+      },
+      {
+        "at": 217,
+        "remove": 0,
+        "insert": [
+          "        if (trace && p != null) {",
+          "            p.ErrorDataReceived += (_, a) => {",
+          "                if (a.Data != null) try { File.AppendAllText(Path.Combine(BaseDirectory, \"frames.log\"), a.Data + Environment.NewLine); } catch {}",
+          "            };",
+          "            p.BeginErrorReadLine();",
+          "        }"
+        ]
+      },
+      {
+        "at": 291,
+        "remove": 0,
+        "insert": [
+          ""
+        ]
+      }
+    ]
+  },
+  {
+    "path": "app/Views/CountdownWindow.xaml.cs",
+    "before": "FA4C598B3A8EDB80430F819C7C460F5717800FEA845E413878CC2C7DE91082B9",
+    "after": "FA177AAB8F5A0E05D87E9BE342B518FCC5735B0C8DE779B124A043A0F28E98C0",
+    "edits": [
+      {
+        "at": 124,
+        "remove": 0,
+        "insert": [
+          "    internal void CancelSplit() => Answer(false);"
+        ]
+      },
+      {
+        "at": 159,
+        "remove": 0,
+        "insert": [
+          ""
+        ]
+      }
+    ]
+  },
+  {
+    "path": "compositor/src/CursorConfine.cpp",
+    "before": "67B36B5D789E87987F608A2AD332CF24CA0AA7D6D2D049B53AB7CB1452FD6123",
+    "after": "E14C4A35B5C8300D0E7B8C0F711037914E7892427F608443717E3479ECF52D61",
+    "edits": [
+      {
+        "at": 19,
+        "remove": 0,
+        "insert": [
+          "bool g_centerActive = false;"
+        ]
+      },
+      {
+        "at": 49,
+        "remove": 0,
+        "insert": [
+          "    // Same UI thread as Refresh(). Keep a physical mouse inside even during",
+          "    // transitions when a game temporarily releases the Windows clip.",
+          "    if (g_centerActive && !RectContains(g_clipRect, dest)) {",
+          "        LONG x=dest.x, y=dest.y;",
+          "        if(x<g_clipRect.left) x=g_clipRect.left;",
+          "        if(x>=g_clipRect.right) x=g_clipRect.right-1;",
+          "        if(y<g_clipRect.top) y=g_clipRect.top;",
+          "        if(y>=g_clipRect.bottom) y=g_clipRect.bottom-1;",
+          "        ::SetCursorPos(x,y);",
+          "        return 1;",
+          "    }"
+        ]
+      },
+      {
+        "at": 152,
+        "remove": 0,
+        "insert": [
+          "    g_centerActive = false;",
+          "    if (centerLocked && haveCovered && !centerDevice.empty()) {",
+          "        for (const auto& e : all) {",
+          "            if (::_wcsicmp(e.device.c_str(), centerDevice.c_str()) == 0 &&",
+          "                !::IsRectEmpty(&e.rect)) {",
+          "                clip=e.rect;",
+          "                useClip=true;",
+          "                g_centerActive=true;",
+          "                break;",
+          "            }",
+          "        }",
+          "    }"
+        ]
+      },
+      {
+        "at": 195,
+        "remove": 1,
+        "insert": [
+          "void CursorConfiner::Reapply(bool force) {"
+        ]
+      },
+      {
+        "at": 205,
+        "remove": 0,
+        "insert": [
+          "    if (!force && ::GetClipCursor(&current) && !::IsRectEmpty(&current) &&",
+          "        current.left>=r.left && current.top>=r.top && current.right<=r.right &&",
+          "        current.bottom<=r.bottom) return; // leave a game's smaller clip intact"
+        ]
+      },
+      {
+        "at": 249,
+        "remove": 0,
+        "insert": [
+          "    g_centerActive=false;"
+        ]
+      },
+      {
+        "at": 260,
+        "remove": 0,
+        "insert": [
+          ""
+        ]
+      }
+    ]
+  },
+  {
+    "path": "compositor/src/CursorConfine.h",
+    "before": "4AEDE072AD256AAE5638EE72435254F06D9E4477A6750264591A8AF75124D761",
+    "after": "D29E1A6040A8EE6CD5C833636401BD51CFDD1BA437BF2D9287107E1921B256E8",
+    "edits": [
+      {
+        "at": 30,
+        "remove": 1,
+        "insert": [
+          "    void Reapply(bool force = false);",
+          "    std::wstring centerDevice;",
+          "    bool centerLocked = false;"
+        ]
+      },
+      {
+        "at": 48,
+        "remove": 0,
+        "insert": [
+          ""
+        ]
+      }
+    ]
+  },
+  {
+    "path": "compositor/src/Main.cpp",
+    "before": "F1C7DB470EE5C3ECBD365343CA892CDE7B0DCF8428947F3246EC5E5041FE2666",
+    "after": "34E950B82AD81AC21BFD9257FA59D212CFF23CBAF331BC5C2DE1BBEFCAC0D648",
+    "edits": [
+      {
+        "at": 0,
+        "remove": 0,
+        "insert": [
+          "#include <algorithm>"
+        ]
+      },
+      {
+        "at": 7,
+        "remove": 0,
+        "insert": [
+          "#include <dwmapi.h>",
+          "#include <timeapi.h>",
+          "#pragma comment(lib,\"winmm.lib\")",
+          "struct CaptureTimer {",
+          "    bool enabled = timeBeginPeriod(1) == TIMERR_NOERROR;",
+          "    ~CaptureTimer(){ if(enabled) timeEndPeriod(1); }",
+          "};"
+        ]
+      },
+      {
+        "at": 80,
+        "remove": 0,
+        "insert": [
+          "    RECT opening{},tray{}; bool rounded=false;",
+          "    HWND native = nullptr, candidate = nullptr;",
+          "    ULONGLONG since = 0;",
+          "    POINT saved{};",
+          "    bool havePoint = false;"
+        ]
+      },
+      {
+        "at": 113,
+        "remove": 1,
+        "insert": [
+          "        if (!app.session.IsSuspended()) ApplyWindowPlacement(app);"
+        ]
+      },
+      {
+        "at": 125,
+        "remove": 1,
+        "insert": [
+          "    if (app.opt.confine && !app.session.IsSuspended()) app.confiner.Refresh();"
+        ]
+      },
+      {
+        "at": 129,
+        "remove": 0,
+        "insert": [
+          "constexpr UINT kNoFocus = SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE | SWP_NOOWNERZORDER;",
+          "",
+          "bool MapPoint(const App& a,POINT in,POINT& out,bool physical) {",
+          "    for(const auto& seg:a.config.segments){",
+          "        RECT v{};",
+          "        if(!FindMonitorRect(seg.virtualDevice,v))continue;",
+          "        const auto& s=seg.physRect;",
+          "        LONG x=a.physicalRect.left+s.x,y=a.physicalRect.top+s.y;",
+          "        RECT p{x,y,x+s.w,y+s.h};",
+          "        RECT src=physical?v:p,dst=physical?p:v;",
+          "        if(!::PtInRect(&src,in))continue;",
+          "        out={dst.left+LONG((in.x-src.left)*1LL*(dst.right-dst.left)/(src.right-src.left)),",
+          "             dst.top+LONG((in.y-src.top)*1LL*(dst.bottom-dst.top)/(src.bottom-src.top))};",
+          "        return true;",
+          "    }",
+          "    return false;",
+          "}",
+          "void PlacePoint(POINT p){",
+          "    RECT here{p.x,p.y,p.x+1,p.y+1};",
+          "    ::ClipCursor(&here);",
+          "    ::ClipCursor(nullptr);",
+          "}",
+          "void ReturnToSplit(App& a) {",
+          "    POINT p{},q{};",
+          "    if(::GetCursorPos(&p) && MapPoint(a,p,q,false)) PlacePoint(q);",
+          "    a.native=nullptr;",
+          "    a.confiner.Configure(a.config.physicalDevice);",
+          "    a.confiner.InstallHook();",
+          "}",
+          "void UpdateMask(App& a,RECT frame,RECT tray,bool rounded){",
+          "    if(::EqualRect(&a.opening,&frame) && ::EqualRect(&a.tray,&tray) && a.rounded==rounded)return;",
+          "    RECT r=a.physicalRect;",
+          "    HRGN mask=::CreateRectRgn(0,0,r.right-r.left,r.bottom-r.top);",
+          "    if(!mask)return;",
+          "    for(RECT b:{frame,tray}){",
+          "        if(::IsRectEmpty(&b))continue;",
+          "        bool curve=rounded && ::EqualRect(&b,&frame);",
+          "        ::OffsetRect(&b,-r.left,-r.top);",
+          "        HRGN cut=curve ? ::CreateRoundRectRgn(b.left,b.top,b.right+1,b.bottom+1,18,18)",
+          "                       : ::CreateRectRgn(b.left,b.top,b.right,b.bottom);",
+          "        if(cut){::CombineRgn(mask,mask,cut,RGN_DIFF);::DeleteObject(cut);}",
+          "    }",
+          "    if(!::SetWindowRgn(a.hwnd,mask,TRUE)){::DeleteObject(mask);return;}",
+          "    a.opening=frame;a.tray=tray;a.rounded=rounded;",
+          "}",
+          "bool RouteForeground(App& a) {",
+          "    HWND fg=::GetForegroundWindow();",
+          "    if(!fg)return a.native!=nullptr;",
+          "    RECT r=a.physicalRect,hit{},wr{},tray{};",
+          "    if(FAILED(::DwmGetWindowAttribute(fg,DWMWA_EXTENDED_FRAME_BOUNDS,&wr,sizeof(wr))))::GetWindowRect(fg,&wr);",
+          "    wchar_t cls[128]{};",
+          "    ::GetClassNameW(fg,cls,128);",
+          "    bool wide=wr.right-wr.left>r.right-r.left+40;",
+          "    bool physical=fg!=a.hwnd && !wide && ::IsWindowVisible(fg) && !::IsIconic(fg) &&",
+          "        wcscmp(cls,L\"Progman\") && wcscmp(cls,L\"WorkerW\") && wcscmp(cls,L\"Shell_TrayWnd\") &&",
+          "        ::PtInRect(&r,POINT{(wr.left+wr.right)/2,(wr.top+wr.bottom)/2}) && ::IntersectRect(&hit,&wr,&r);",
+          "    bool shell=physical && (!wcscmp(cls,L\"XamlExplorerHostIslandWindow\") ||",
+          "        !wcscmp(cls,L\"MultitaskingViewFrame\") || !wcscmp(cls,L\"Windows.UI.Core.CoreWindow\") ||",
+          "        !wcscmp(cls,L\"TopLevelWindowForOverflowXamlIsland\") || !wcscmp(cls,L\"NotifyIconOverflowWindow\"));",
+          "    if(fg!=a.candidate){a.candidate=fg;a.since=::GetTickCount64();}",
+          "    if(physical && !shell && ::GetTickCount64()-a.since<85) return a.native!=nullptr;",
+          "    if(!wide && !a.confiner.centerLocked){",
+          "        HWND bar=::FindWindowW(L\"Shell_TrayWnd\",nullptr);",
+          "        HWND notify=bar?::FindWindowExW(bar,nullptr,L\"TrayNotifyWnd\",nullptr):nullptr;",
+          "        RECT box{};",
+          "        if(notify && ::IsWindowVisible(notify) && ::GetWindowRect(notify,&box)) ::IntersectRect(&tray,&box,&r);",
+          "    }",
+          "    bool rounded=physical && !shell && !::IsZoomed(fg) && (::GetWindowLongPtrW(fg,GWL_STYLE)&WS_CAPTION);",
+          "    UpdateMask(a,physical&&!shell?hit:RECT{},tray,rounded);",
+          "    if(!a.opt.confine || (!a.native && !physical && ::IsRectEmpty(&tray)))return false;",
+          "    POINT cur{},p{};",
+          "    if(!::GetCursorPos(&cur))return a.native!=nullptr;",
+          "    if(::PtInRect(&r,cur))p=cur;",
+          "    else if(!MapPoint(a,cur,p,true))return a.native!=nullptr;",
+          "    bool drag=(::GetAsyncKeyState(VK_LBUTTON)&0x8000) || (::GetAsyncKeyState(VK_RBUTTON)&0x8000);",
+          "    bool want=shell || (physical && ::PtInRect(&hit,p)) || ::PtInRect(&tray,p);",
+          "    if(drag && !shell)return a.native!=nullptr;",
+          "    if(want && !a.native) {",
+          "        a.confiner.Release();",
+          "        PlacePoint(p);",
+          "        ::ClipCursor(&r);",
+          "        a.native=fg;",
+          "    } else if(!want && a.native)ReturnToSplit(a);",
+          "    return a.native!=nullptr;",
+          "}",
+          "// Windows may route Print Screen to Snipping Tool ahead of WM_HOTKEY.",
+          "// Handle only bare Print Screen during an active split; pass all other input on.",
+          "constexpr UINT kPanelShot=WM_APP+0x319;",
+          "LRESULT CALLBACK PanelPrintKey(int n,WPARAM msg,LPARAM data) {",
+          "    if(n==HC_ACTION && reinterpret_cast<KBDLLHOOKSTRUCT*>(data)->vkCode==VK_SNAPSHOT &&",
+          "       g_app && !g_app->session.IsSuspended()) {",
+          "        static bool handled=false;",
+          "        if(msg==WM_KEYUP || msg==WM_SYSKEYUP) {",
+          "            if(handled){handled=false;return 1;}",
+          "        }else if(msg==WM_KEYDOWN && !((::GetAsyncKeyState(VK_CONTROL)|::GetAsyncKeyState(VK_MENU)|",
+          "                   ::GetAsyncKeyState(VK_SHIFT)|::GetAsyncKeyState(VK_LWIN)|::GetAsyncKeyState(VK_RWIN))&0x8000)){",
+          "            if(!handled)handled=::PostMessageW(g_app->hwnd,kPanelShot,0,0)!=FALSE;",
+          "            if(handled)return 1;",
+          "        }",
+          "    }",
+          "    return ::CallNextHookEx(nullptr,n,msg,data);",
+          "}",
+          "bool CopyPanel(App& a) {",
+          "    if(a.session.IsSuspended() || a.specialized)return false;",
+          "    RECT r=a.physicalRect;",
+          "    int w=r.right-r.left,h=r.bottom-r.top;",
+          "    HDC screen=::GetDC(nullptr),mem=::CreateCompatibleDC(screen);",
+          "    HBITMAP image=::CreateCompatibleBitmap(screen,w,h);",
+          "    HGDIOBJ prev=::SelectObject(mem,image);",
+          "    bool ok=prev && ::BitBlt(mem,0,0,w,h,screen,r.left,r.top,SRCCOPY|CAPTUREBLT);",
+          "    if(prev)::SelectObject(mem,prev);",
+          "    ::DeleteDC(mem);::ReleaseDC(nullptr,screen);",
+          "    if(ok && ::OpenClipboard(a.hwnd)){",
+          "        if(::EmptyClipboard() && ::SetClipboardData(CF_BITMAP,image))image=nullptr;",
+          "        ::CloseClipboard();",
+          "    }",
+          "    if(image){::DeleteObject(image);return false;}",
+          "    return ok;",
+          "}"
+        ]
+      },
+      {
+        "at": 137,
+        "remove": 0,
+        "insert": [
+          "        if(app->native) { app->native=nullptr; ::SetWindowRgn(app->hwnd,nullptr,TRUE); app->opening={}; app->tray={}; ::ClipCursor(nullptr); }",
+          "        else app->havePoint=::GetCursorPos(&app->saved)!=FALSE;"
+        ]
+      },
+      {
+        "at": 139,
+        "remove": 0,
+        "insert": [
+          "        if(app->opt.confine && why==SuspendReason::Manual){",
+          "            const RECT& r=app->physicalRect;",
+          "            ::ClipCursor(&r);",
+          "            POINT p{}; if(app->havePoint && MapPoint(*app,app->saved,p,true)){ PlacePoint(p); ::ClipCursor(&r); }",
+          "        }"
+        ]
+      },
+      {
+        "at": 147,
+        "remove": 0,
+        "insert": [
+          "            ::ClipCursor(nullptr);",
+          "            POINT p{},q{}; if(::GetCursorPos(&p) && MapPoint(*app,p,q,false))PlacePoint(q); else if(app->havePoint) PlacePoint(app->saved);",
+          "            app->havePoint=false;"
+        ]
+      },
+      {
+        "at": 161,
+        "remove": 0,
+        "insert": [
+          "    case kPanelShot: if(app) CopyPanel(*app); return 0;"
+        ]
+      },
+      {
+        "at": 162,
+        "remove": 0,
+        "insert": [
+          "        if(app && (wParam==0x4460 || wParam==0x4461)){CopyPanel(*app);return 0;}",
+          "        if (app && wParam==0x4459 && !app->confiner.centerDevice.empty()) {",
+          "            if (!app->session.IsSuspended() && !app->native) {",
+          "                auto& c = app->confiner;",
+          "                c.centerLocked=!c.centerLocked;",
+          "                c.Refresh();",
+          "                c.Reapply(true);",
+          "                ::SetPropW(hwnd,L\"TripleScreenCenter\",reinterpret_cast<HANDLE>(static_cast<INT_PTR>(c.centerLocked ? 1 : 2)));",
+          "                DS_LOG(L\"center lock: %s\",c.centerLocked?L\"ON\":L\"OFF\");",
+          "            }",
+          "            return 0;",
+          "        }"
+        ]
+      },
+      {
+        "at": 165,
+        "remove": 0,
+        "insert": [
+          "    case WM_LBUTTONDOWN:",
+          "        if(app && app->native) RouteForeground(*app);",
+          "        return 0;"
+        ]
+      },
+      {
+        "at": 169,
+        "remove": 1,
+        "insert": [
+          "        ::SetCursor(app && app->native ? ::LoadCursorW(nullptr,IDC_ARROW) : nullptr);   // the composited cursor is drawn by the renderer"
+        ]
+      },
+      {
+        "at": 180,
+        "remove": 0,
+        "insert": [
+          "        if (wParam==0x4459 && app) {",
+          "            if (app->session.IsSuspended()) app->session.PollInputDesktop();",
+          "            if (app->session.IsSuspended() || app->specialized) return 0;",
+          "            if (RouteForeground(*app)) return 0;",
+          "            if (app->confiner.centerLocked) app->confiner.Reapply();",
+          "            // Show the virtual portion of a desktop-wide screenshot overlay",
+          "            // on the physical screen immediately, without taking its focus.",
+          "            static HWND lastForeground = nullptr;",
+          "            HWND fg = ::GetForegroundWindow();",
+          "            static bool desktopOverlay = false;",
+          "            if (fg != lastForeground) {",
+          "                lastForeground = fg;",
+          "                RECT wr{};",
+          "                RECT r = app->physicalRect;",
+          "                desktopOverlay = fg && fg != hwnd && ::GetWindowRect(fg, &wr) &&",
+          "                    wr.left <= r.left && wr.right >= r.right &&",
+          "                    wr.top <= r.top && wr.bottom >= r.bottom &&",
+          "                    (wr.left < r.left || wr.right > r.right || wr.top < r.top || wr.bottom > r.bottom);",
+          "                if (desktopOverlay)",
+          "                    ::SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0,",
+          "                                   SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);",
+          "            }",
+          "            if (desktopOverlay && app->opt.confine && !app->confiner.centerLocked) app->confiner.Reapply();",
+          "            return 0;",
+          "        }"
+        ]
+      },
+      {
+        "at": 184,
+        "remove": 1,
+        "insert": [
+          "            if (app->session.IsSuspended() || app->native) return 0;   // stay out of the way"
+        ]
+      },
+      {
+        "at": 348,
+        "remove": 0,
+        "insert": [
+          "    CaptureTimer timer;",
+          "    DS_LOG(L\"1ms timer request: %s\",timer.enabled ? L\"yes\" : L\"no\");"
+        ]
+      },
+      {
+        "at": 425,
+        "remove": 0,
+        "insert": [
+          "        if (app.config.segments.size()==3) {",
+          "            auto row=app.config.segments;",
+          "            std::sort(row.begin(),row.end(),[](const SegmentConfig& a,const SegmentConfig& b){return a.physRect.x<b.physRect.x;});",
+          "            const auto& a=row[0].physRect;",
+          "            const auto& b=row[1].physRect;",
+          "            const auto& c=row[2].physRect;",
+          "            if(a.y==b.y && b.y==c.y && a.h==b.h && b.h==c.h && a.x+a.w==b.x && b.x+b.w==c.x) {",
+          "                if (::RegisterHotKey(app.hwnd,0x4459,MOD_CONTROL|MOD_ALT|MOD_NOREPEAT,VK_F9)) {",
+          "                    app.confiner.centerDevice=row[1].virtualDevice;",
+          "                    app.confiner.centerLocked=false;",
+          "                    ::SetPropW(app.hwnd,L\"TripleScreenCenter\",reinterpret_cast<HANDLE>(static_cast<INT_PTR>(2)));",
+          "",
+          "                } else {",
+          "                    ::SetPropW(app.hwnd,L\"TripleScreenCenter\",reinterpret_cast<HANDLE>(static_cast<INT_PTR>(3)));",
+          "                }",
+          "            }",
+          "        }"
+        ]
+      },
+      {
+        "at": 447,
+        "remove": 0,
+        "insert": [
+          "    HHOOK printHook=nullptr;",
+          "    if(!specializedActive){",
+          "        printHook=::SetWindowsHookExW(WH_KEYBOARD_LL,PanelPrintKey,::GetModuleHandleW(nullptr),0);",
+          "        bool print=printHook || ::RegisterHotKey(app.hwnd,0x4460,MOD_NOREPEAT,VK_SNAPSHOT)!=FALSE;",
+          "        ::RegisterHotKey(app.hwnd,0x4461,MOD_NOREPEAT|MOD_CONTROL|MOD_ALT,VK_SNAPSHOT);",
+          "        ::SetPropW(app.hwnd,L\"PaneKitePrint\",reinterpret_cast<HANDLE>(INT_PTR(print?1:2)));",
+          "    }",
+          "    ::SetTimer(app.hwnd,0x4459,16,nullptr);"
+        ]
+      },
+      {
+        "at": 459,
+        "remove": 0,
+        "insert": [
+          "    if(app.native) ::ClipCursor(nullptr);"
+        ]
+      },
+      {
+        "at": 460,
+        "remove": 0,
+        "insert": [
+          "    ::KillTimer(app.hwnd,0x4459);",
+          "    if(printHook)::UnhookWindowsHookEx(printHook);",
+          "    ::UnregisterHotKey(app.hwnd,0x4460); ::UnregisterHotKey(app.hwnd,0x4461);",
+          "    ::UnregisterHotKey(app.hwnd,0x4459);",
+          "    ::RemovePropW(app.hwnd,L\"TripleScreenCenter\");"
+        ]
+      },
+      {
+        "at": 563,
+        "remove": 0,
+        "insert": [
+          "",
+          ""
+        ]
+      }
+    ]
+  },
+  {
+    "path": "compositor/src/SessionWatcher.cpp",
+    "before": "9B240885025E0638C1C653B3C3FA2FCA746E8F7312E3B7E6DCE02AB0E09E07FE",
+    "after": "BB8CA0E150D369E2480B670340E7F0C4BA0CF31C8FA49B32E1B2A60E8CA2EF67",
+    "edits": [
+      {
+        "at": 158,
+        "remove": 0,
+        "insert": [
+          "    // A failed desktop query during a mode change is not a return to Default.",
+          "    if (secure || name.empty() || !m_suspended) m_defaultSince = 0;",
+          "    if (name.empty()) return;"
+        ]
+      },
+      {
+        "at": 162,
+        "remove": 0,
+        "insert": [
+          "        const auto now = ::GetTickCount64();",
+          "        if (!m_defaultSince) m_defaultSince = now;",
+          "        if (now - m_defaultSince < 350) return;",
+          "        m_defaultSince = 0;"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "compositor/src/SessionWatcher.h",
+    "before": "9A9A53EC10A10E11EDD9095FB9FA0536A153271926C9135D1A61E9FB47053CFC",
+    "after": "7B751E49BB31A4A3B003B01ACCCADCC57E3C8A08BA3D29DADDA13C170D5CBFF5",
+    "edits": [
+      {
+        "at": 81,
+        "remove": 0,
+        "insert": [
+          "    ULONGLONG m_defaultSince = 0;"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "compositor/src/WindowPresenter.cpp",
+    "before": "415C452D48083DAF42ADD7C2B6C6E01AC2E2321E4EF557E3A9459DD8883BA92A",
+    "after": "BADEC8278F7E00F51B138F036876EBA21B63D91EF2F128BC0675CA9A9B4F687D",
+    "edits": [
+      {
+        "at": 18,
+        "remove": 0,
+        "insert": [
+          "    ComPtr<IDXGIDevice1> queue;",
+          "    if (SUCCEEDED(m_device->QueryInterface(IID_PPV_ARGS(&queue)))) {",
+          "        UINT frames = 0;",
+          "        if (SUCCEEDED(queue->SetMaximumFrameLatency(1)) &&",
+          "            SUCCEEDED(queue->GetMaximumFrameLatency(&frames)))",
+          "            DS_LOG(L\"maximum queued frames = %u\", frames);",
+          "    }"
+        ]
+      },
+      {
+        "at": 123,
+        "remove": 0,
+        "insert": [
+          ""
+        ]
+      }
+    ]
+  },
+  {
+    "path": "compositor/src/WindowRescuer.cpp",
+    "before": "0ECBA138ADF24CEA4D52598265CE47716528029DF84E735B459DAF620F6FE1DC",
+    "after": "78F25842A6883F296DBCDD47D021476743EA0A8AA6A80FB985BAE8F69E609A1F",
+    "edits": [
+      {
+        "at": 16,
+        "remove": 1,
+        "insert": [
+          "constexpr DWORD kRescueEveryMs = 750;  // per-hwnd rate limit"
+        ]
+      },
+      {
+        "at": 163,
+        "remove": 0,
+        "insert": [
+          "        const auto foregroundHook = ::SetWinEventHook(EVENT_SYSTEM_FOREGROUND,",
+          "            EVENT_SYSTEM_FOREGROUND, nullptr, EventProc, 0, 0, flags);",
+          "        const auto restoreHook = ::SetWinEventHook(EVENT_SYSTEM_MINIMIZEEND,",
+          "            EVENT_SYSTEM_MINIMIZEEND, nullptr, EventProc, 0, 0, flags);",
+          "        const auto check = ::SetTimer(nullptr, 0, 250, nullptr);",
+          "        ::EnumWindows([](HWND h, LPARAM data) -> BOOL {",
+          "            reinterpret_cast<WindowRescuer*>(data)->Evaluate(h);",
+          "            return TRUE;",
+          "        }, reinterpret_cast<LPARAM>(this));"
+        ]
+      },
+      {
+        "at": 165,
+        "remove": 0,
+        "insert": [
+          "            if (msg.message == WM_TIMER && check && msg.wParam == check) {",
+          "                Evaluate(::GetForegroundWindow());",
+          "                continue;",
+          "            }"
+        ]
+      },
+      {
+        "at": 173,
+        "remove": 0,
+        "insert": [
+          "        if (check) ::KillTimer(nullptr,check);",
+          "        if (foregroundHook) ::UnhookWinEvent(foregroundHook);",
+          "        if (restoreHook) ::UnhookWinEvent(restoreHook);"
+        ]
+      },
+      {
+        "at": 265,
+        "remove": 1,
+        "insert": [
+          "    if (!::IsWindow(hwnd) || ::IsIconic(hwnd) || !::IsWindowVisible(hwnd)) return false;"
+        ]
+      },
+      {
+        "at": 279,
+        "remove": 0,
+        "insert": [
+          "    // A desktop-wide capture surface can overlap the covered display by",
+          "    // exactly 50%. Resizing it destroys the app's pixel-to-pointer mapping.",
+          "    if (IntersectArea(windowRect, m_coveredRect) == RectArea(m_coveredRect) &&",
+          "        IntersectArea(windowRect, m_targetWork) == RectArea(m_targetWork)) return false;"
+        ]
+      },
+      {
+        "at": 296,
+        "remove": 1,
+        "insert": [
+          "    // Never log application titles."
+        ]
+      },
+      {
+        "at": 301,
+        "remove": 0,
+        "insert": [
+          "    if (::IsHungAppWindow(hwnd)) return;"
+        ]
+      },
+      {
+        "at": 306,
+        "remove": 1,
+        "insert": [
+          "        ::ShowWindowAsync(hwnd, SW_RESTORE);"
+        ]
+      },
+      {
+        "at": 316,
+        "remove": 1,
+        "insert": [
+          "    if (!::SetWindowPos(hwnd, nullptr, x, y, w, h, SWP_ASYNCWINDOWPOS | SWP_NOZORDER | SWP_NOACTIVATE)) {"
+        ]
+      },
+      {
+        "at": 321,
+        "remove": 1,
+        "insert": [
+          "    if (maximized) ::ShowWindowAsync(hwnd, SW_MAXIMIZE);"
+        ]
+      },
+      {
+        "at": 329,
+        "remove": 0,
+        "insert": [
+          ""
+        ]
+      }
+    ]
+  }
+]
