@@ -1,12 +1,13 @@
 #requires -Version 7.2
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$Source,[switch]$CheckOnly)
+param([Parameter(Mandatory)][string]$Source,[switch]$CheckOnly,[switch]$From110)
 $ErrorActionPreference="Stop"
 function Get-SourceDigest([string]$s) {
     [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($s)))
 }
 $root=(Resolve-Path -LiteralPath $Source).Path
-$changes=Get-Content -LiteralPath (Join-Path $PSScriptRoot BackendChanges.json) -Raw | ConvertFrom-Json
+$manifest=if($From110){"From110.json"}else{"BackendChanges.json"}
+$changes=Get-Content -LiteralPath (Join-Path $PSScriptRoot $manifest) -Raw | ConvertFrom-Json
 $pending=@{}
 foreach($change in $changes) {
     if($change.path -notmatch '^(app|compositor)/(\w+/)*[\w.]+\.(cpp|h|cs)$'){throw "Unexpected source path"}

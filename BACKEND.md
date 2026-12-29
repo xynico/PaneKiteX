@@ -1,3 +1,21 @@
+# 1.1.0 → 1.1.1 增量升级 / Incremental upgrade
+
+仅适用于已经应用 1.1.0 改动的源码副本。先备份，在 VS 2022 开发人员 PowerShell 运行下列命令。若使用全新上游源码，请跳至下方完整流程。
+
+Use this only on a backup copy of a source tree patched for 1.1.0. Run in a VS 2022 Developer PowerShell. For a clean upstream checkout use the full procedure below.
+
+~~~powershell
+pwsh -File ./Apply-BackendChanges.ps1 -Source ./engine -From110 -CheckOnly
+pwsh -File ./Apply-BackendChanges.ps1 -Source ./engine -From110
+pwsh -File ./Apply-BackendChanges.ps1 -Source ./engine -CheckOnly
+$env:CL = "/utf-8"
+msbuild ./engine/compositor/dscomp.vcxproj /p:Configuration=Release /p:Platform=x64
+~~~
+
+确认全量检查显示 0 个待改文件。复位并退出屏鸢，备份原 dscomp.exe，再用 engine/compositor/build/x64/Release/dscomp.exe 替换。保留原驱动和 DesktopSplitter.dll。
+
+Confirm that the full check reports zero pending changes. Reset and exit PaneKiteX, back up dscomp.exe and replace it with engine/compositor/build/x64/Release/dscomp.exe. Keep the existing driver and DesktopSplitter.dll.
+
 # 定制后端 / Backend changes
 
 ## 简体中文

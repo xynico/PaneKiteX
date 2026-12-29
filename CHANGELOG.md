@@ -1,3 +1,23 @@
+# 屏鸢 PaneKiteX 1.1.1
+
+## 微信 Alt+A 截图修复
+
+- 修复微信截图选框只显示虚拟桌面、遗漏实体屏前台窗口的问题。全桌面截图层出现后，画面和鼠标使用同一块实体输出区域。按 Esc 退出后恢复分屏坐标。
+- 保留 Ctrl + Alt + F9 的锁定状态。锁定时选框仍限制在中屏，解锁后可跨三屏选取。
+
+**升级需要更新合成器。** 只替换 Panel 不会生效。下载 PaneKiteX-BackendChanges.zip，按照[升级说明](https://github.com/xynico/PaneKiteX/blob/v1.1.1/BACKEND.md)重新构建 dscomp.exe。已应用 1.1.0 后端改动的源码可使用 `-From110` 增量更新。无需重装驱动。
+
+**验证范围**　真实微信 Alt+A 配合模拟实体窗口，锁定与解锁两种模式均通过。Windows 阻止了向高权限前台模拟按键，因此未完成真实任务管理器的端到端验证。详见[测试报告](https://github.com/xynico/PaneKiteX/blob/v1.1.1/TESTING.md)。
+
+## WeChat Alt+A capture fix
+
+- Desktop-wide capture overlays now use the physical output for both the image and pointer. This keeps native foreground windows visible in the selection view. Esc restores split coordinates.
+- Center lock is preserved. Unlock with Ctrl + Alt + F9 to select across all three regions.
+
+**Update the compositor.** The Panel ZIP alone does not include this fix. Download PaneKiteX-BackendChanges.zip and [rebuild dscomp.exe](https://github.com/xynico/PaneKiteX/blob/v1.1.1/BACKEND.md). Use `-From110` on a source tree already patched for 1.1.0. No driver reinstall is needed.
+
+**Verification**　WeChat Alt+A passed with a simulated native window in both pointer modes. Windows blocked simulated input with elevated Task Manager in focus, so that exact end-to-end case remains unverified. See the [test report](https://github.com/xynico/PaneKiteX/blob/v1.1.1/TESTING.md).
+
 # 屏鸢 PaneKiteX 1.1.0
 
 ## 简体中文

@@ -1,3 +1,16 @@
+# 1.1.1 · 微信截图 / WeChat capture
+
+在 3840 × 1080 实体屏放置测试窗口，使用真实微信 Alt+A 打开选框。对同一位置的 5,060 个绿色通道采样值计算皮尔逊相关系数，在内存中比较，未保存截图。相关性衡量图案相似度，不代表逐像素相等。
+
+| 对照 / Comparison | 修复前 / Before | 修复后 / After |
+| --- | --- | --- |
+| 选框与实体窗口 / Selection vs. native window | 0.025 | 1.000 |
+| 选框与下层虚拟桌面 / Selection vs. underlying desktop | 1.000 | 0.025 |
+
+锁定时选框鼠标范围为实体屏 x=660、宽 2520，Esc 后返回虚拟中屏 x=4500、宽 2520。解锁后恢复三屏。模拟输入无法在真实高权限任务管理器前台触发微信，本次验证仅覆盖模拟窗口和选框预览。
+
+Both cursor modes passed with a test window and the actual WeChat overlay. Correlation measures pattern similarity, not pixel equality. The elevated Task Manager case and final saved image were not verified. Full and incremental patch paths produced matching hashes for all 13 tracked backend files.
+
 # 屏鸢 PaneKiteX 1.1.0 测试报告 / Test report
 
 Windows 11 Pro x64，N49A 3840 × 1080，120 Hz。三列为 660、2520、660 像素，实体屏为系统主屏。配套后端按 BACKEND.md 构建。下方 1.0.0 记录只用于历史对照。

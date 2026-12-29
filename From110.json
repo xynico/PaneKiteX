@@ -1,0 +1,55 @@
+[
+  {
+    "path": "compositor/src/Main.cpp",
+    "before": "34E950B82AD81AC21BFD9257FA59D212CFF23CBAF331BC5C2DE1BBEFCAC0D648",
+    "after": "1D2A29018B36B4424F66A4E524EFE00863C3A3BD28873B1503F4A982A9D4914C",
+    "edits": [
+      {
+        "at": 195,
+        "remove": 0,
+        "insert": [
+          "    // Desktop-wide capture tools freeze both the output and its source monitors.",
+          "    // Expose the output half, where native windows and the tray are visible.",
+          "    const bool capture=wide && fg!=a.hwnd && ::IsWindowVisible(fg) && !::IsIconic(fg) &&",
+          "        wr.left<=r.left && wr.top<=r.top && wr.right>=r.right && wr.bottom>=r.bottom &&",
+          "        wcscmp(cls,L\"Progman\") && wcscmp(cls,L\"WorkerW\") &&",
+          "        (::GetWindowLongPtrW(fg,GWL_EXSTYLE)&WS_EX_TOPMOST)!=0;"
+        ]
+      },
+      {
+        "at": 210,
+        "remove": 2,
+        "insert": [
+          "    UpdateMask(a,capture?r:(physical&&!shell?hit:RECT{}),tray,rounded);",
+          "    if(!a.opt.confine || (!a.native && !physical && !capture && ::IsRectEmpty(&tray)))return false;"
+        ]
+      },
+      {
+        "at": 217,
+        "remove": 2,
+        "insert": [
+          "    bool want=capture || shell || (physical && ::PtInRect(&hit,p)) || ::PtInRect(&tray,p);",
+          "    if(drag && !shell && !capture)return a.native!=nullptr;"
+        ]
+      },
+      {
+        "at": 225,
+        "remove": 0,
+        "insert": [
+          "    if(capture && a.native) {",
+          "        RECT bounds=r;",
+          "        if(a.confiner.centerLocked) {",
+          "            for(const auto& seg:a.config.segments) if(seg.virtualDevice==a.confiner.centerDevice){",
+          "                const auto& s=seg.physRect;",
+          "                bounds={r.left+s.x,r.top+s.y,r.left+s.x+s.w,r.top+s.y+s.h};",
+          "                break;",
+          "            }",
+          "        }",
+          "        RECT old{};",
+          "        if(::GetClipCursor(&old) && !::EqualRect(&old,&bounds))::ClipCursor(&bounds);",
+          "    }"
+        ]
+      }
+    ]
+  }
+]

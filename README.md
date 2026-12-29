@@ -7,13 +7,13 @@
 
 Windows 超宽屏中文控制面板。把游戏放在中间，两侧留给聊天和资料。支持编辑各区分辨率、预览主屏位置、确认分屏和一键还原。
 
-[下载 v1.1.0](https://github.com/xynico/PaneKiteX/releases/tag/v1.1.0) · [实机测试报告](TESTING.md) · [反馈问题](https://github.com/xynico/PaneKiteX/issues)
+[下载 v1.1.1](https://github.com/xynico/PaneKiteX/releases/tag/v1.1.1) · [实机测试报告](TESTING.md) · [反馈问题](https://github.com/xynico/PaneKiteX/issues)
 
 ![屏鸢中文面板，青色区域为中间区域](panel.png)
 
 **[更新日志](CHANGELOG.md) · [后端升级指南](BACKEND.md)**
 
-仅更新面板不会改变截图、鼠标或通知区。请使用同版后端改动包，在自己的 DesktopSplitter 源码副本上应用并重新编译。实体屏仍承担显示输出，Windows 会同时列出实体屏和虚拟屏。三列解锁状态下可在实体屏右下角使用通知区。
+微信 Alt+A 修复需要新版合成器。已应用 1.1.0 的源码可用 `-From110` 增量升级。仅更新面板不会改变截图、鼠标或通知区。请使用同版后端改动包，在自己的 DesktopSplitter 源码副本上应用并重新编译。实体屏仍承担显示输出，Windows 会同时列出实体屏和虚拟屏。三列解锁状态下可在实体屏右下角使用通知区。
 
 分屏时单按 Print Screen 将当前实体画面复制到剪贴板。备用键为 Ctrl + Alt + Print Screen，或右键屏鸢托盘图标，选择「5 秒后截取实体屏到剪贴板」。其他截图工具可能仍会截取所有显示器。此功能不截取 UAC 安全桌面。
 
@@ -93,11 +93,11 @@ Get-Content .\check.txt
 
 PaneKiteX is a Chinese-language control panel for ultrawide monitors on Windows. Keep your game on the center display and use the side displays for chat or reference material. You can edit each display’s resolution, preview the layout, and restore a single desktop with a shortcut.
 
-[Download v1.1.0](https://github.com/xynico/PaneKiteX/releases/tag/v1.1.0) · [Hardware test report (Chinese)](TESTING.md) · [Report an issue](https://github.com/xynico/PaneKiteX/issues)
+[Download v1.1.1](https://github.com/xynico/PaneKiteX/releases/tag/v1.1.1) · [Hardware test report (Chinese)](TESTING.md) · [Report an issue](https://github.com/xynico/PaneKiteX/issues)
 
 **[Release notes](CHANGELOG.md) · [Backend upgrade guide](BACKEND.md)**
 
-Rebuild your own DesktopSplitter checkout with the matching change set for pointer mapping, capture and tray support. Windows still lists the physical output alongside the virtual displays. Unlock the center to reach the notification area.
+The WeChat Alt+A fix requires the new compositor. Use `-From110` for a 1.1.0 source tree. Rebuild your own DesktopSplitter checkout with the matching change set for pointer mapping, capture and tray support. Windows still lists the physical output alongside the virtual displays. Unlock the center to reach the notification area.
 
 During a split, Print Screen copies the visible physical display to the clipboard. Use Ctrl + Alt + Print Screen or the five-second capture in the tray menu as a fallback. Other capture tools may include every display. Secure desktop capture is unsupported.
 
