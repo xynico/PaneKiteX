@@ -1,3 +1,9 @@
+# 屏鸢 1.3.0 测试报告 / Test report
+
+面板与预览版编译通过。已从设置打开赞助页，四档缩放（100%、125%、150%、200%）解码结果与原始支付宝收款码逐字节一致，未发起付款。
+
+Panel and Preview built successfully. Settings opened the support page. The rendered QR payload matched the original at four scales. No payment was made.
+
 # 屏鸢 1.2.1 测试报告 / Test report
 
 - 已从发布包解压补丁，在原始 25043a8、1.1.0、1.1.1、1.2.0 对应文件副本上分别应用并复查。四组输出校验通过，重复检查均为零处待修改。

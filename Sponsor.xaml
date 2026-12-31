@@ -1,0 +1,14 @@
+<Window x:Class="PaneKiteX.Sponsor" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="屏鸢 · 赞助"
+ WindowStartupLocation="CenterOwner" ResizeMode="NoResize" SizeToContent="WidthAndHeight"
+ ShowInTaskbar="False" FontFamily="Microsoft YaHei UI" Background="#101D35"
+ Foreground="#F1F7FF" UseLayoutRounding="True" PreviewKeyDown="HandleKey">
+ <StackPanel Width="356" Background="#101D35">
+  <TextBlock Text="给作者买杯咖啡" FontWeight="SemiBold" FontSize="22" HorizontalAlignment="Center" Margin="0,24,0,18"/>
+  <Border Background="White" CornerRadius="14" HorizontalAlignment="Center" Padding="5">
+   <Image Source="Alipay.png" Width="270" Height="270" RenderOptions.BitmapScalingMode="NearestNeighbor"
+          AutomationProperties.Name="屏鸢作者支付宝收款码"/>
+  </Border>
+  <TextBlock Text="支付宝扫码赞助" Foreground="#81DCCE" FontSize="16" HorizontalAlignment="Center" Margin="0,17,0,23"/>
+ </StackPanel>
+</Window>

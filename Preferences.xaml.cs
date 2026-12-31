@@ -73,6 +73,10 @@ public partial class Preferences:Window
             Paint();
         };
         Cancel.Click+=(_,_)=>Close();
+        Coffee.Click+=(_,_)=>{
+            StopTest();
+            new Sponsor{Owner=this,Icon=Icon}.ShowDialog();
+        };
         PreviewKeyDown+=Record;
         timer.Tick+=(_,_)=>Paint();
         Closed+=(_,_)=>timer.Stop();

@@ -1,3 +1,15 @@
+## 屏鸢 v1.3.0 · 给作者买杯咖啡
+
+- 在「设置」左下角点「给作者买杯咖啡」，打开带屏鸢图标的支付宝收款码。赞助完全自愿，所有功能照常使用。
+- 二维码随程序离线显示。100%、125%、150%、200% 四档渲染的解码内容与原码一致。未进行付款。
+- 已安装 v1.2.1 配套后端的用户只需复位、退出并更新面板包。合成器与驱动没有变化。任务栏缩略图、逐屏开始菜单和真实管理员授权窗口仍待完整复测。
+
+## PaneKiteX v1.3.0 · Buy the author a coffee
+
+- Select 给作者买杯咖啡 in the lower left of Settings to open the optional Alipay support page. All features remain available without payment.
+- The QR code is bundled locally. Its decoded content matched the original at 100%, 125%, 150% and 200% scaling. No payment was made.
+- With the v1.2.1 backend, restore a single display, exit and update the Panel package only. There are no compositor or driver changes. Thumbnail interaction, per-monitor Start and real elevation prompts still need full verification.
+
 ## 屏鸢 v1.2.1 · 任务栏与弹窗
 
 - 调整合成窗口的桌面预览设置，尝试避免悬停缩略图时分屏消失。鼠标只在命中实体屏弹窗区域时切换，拖动期间保留原路径。安全桌面切换增加约 60 毫秒一次的备用检测。
