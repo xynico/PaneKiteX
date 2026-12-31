@@ -1,0 +1,47 @@
+[
+  {
+    "path": "compositor/src/Main.cpp",
+    "before": "218D23218723E50E96388B0C196C809FE2729A4D55814CC25B7BAB26329EEB09",
+    "after": "44D8BCA9DC339E37B851972F4E6327095F90F7910C830CF93B808E3E38FF8AFB",
+    "edits": [
+      {
+        "at": 243,
+        "remove": 1,
+        "insert": [
+          "    UpdateMask(a,capture?r:(physical?hit:RECT{}),tray,rounded);"
+        ]
+      },
+      {
+        "at": 250,
+        "remove": 2,
+        "insert": [
+          "    bool want=capture || (physical && ::PtInRect(&hit,p)) || ::PtInRect(&tray,p);",
+          "    if(drag && !capture)return a.native!=nullptr;"
+        ]
+      },
+      {
+        "at": 407,
+        "remove": 1,
+        "insert": [
+          "            // Desktop switch events may arrive late. Do not wait for the two-second watchdog.",
+          "            static ULONGLONG lastCheck = 0;",
+          "            const auto tick = ::GetTickCount64();",
+          "            if (tick-lastCheck >= 60) {",
+          "                lastCheck=tick;",
+          "                app->session.PollInputDesktop();",
+          "            }"
+        ]
+      },
+      {
+        "at": 504,
+        "remove": 0,
+        "insert": [
+          "    // Keep the output surface visible while Explorer previews a source window.",
+          "    BOOL exclude = TRUE;",
+          "    const HRESULT peek = ::DwmSetWindowAttribute(app.hwnd, DWMWA_EXCLUDED_FROM_PEEK, &exclude, sizeof(exclude));",
+          "    if (FAILED(peek)) DS_WARN(L\"Could not exclude compositor from Peek: 0x%08X\", peek);"
+        ]
+      }
+    ]
+  }
+]

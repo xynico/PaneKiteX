@@ -389,7 +389,7 @@
   {
     "path": "compositor/src/Main.cpp",
     "before": "F1C7DB470EE5C3ECBD365343CA892CDE7B0DCF8428947F3246EC5E5041FE2666",
-    "after": "218D23218723E50E96388B0C196C809FE2729A4D55814CC25B7BAB26329EEB09",
+    "after": "44D8BCA9DC339E37B851972F4E6327095F90F7910C830CF93B808E3E38FF8AFB",
     "edits": [
       {
         "at": 0,
@@ -553,15 +553,15 @@
           "        if(notify && ::IsWindowVisible(notify) && ::GetWindowRect(notify,&box)) ::IntersectRect(&tray,&box,&r);",
           "    }",
           "    bool rounded=physical && !shell && !::IsZoomed(fg) && (::GetWindowLongPtrW(fg,GWL_STYLE)&WS_CAPTION);",
-          "    UpdateMask(a,capture?r:(physical&&!shell?hit:RECT{}),tray,rounded);",
+          "    UpdateMask(a,capture?r:(physical?hit:RECT{}),tray,rounded);",
           "    if(!a.opt.confine || (!a.native && !physical && !capture && ::IsRectEmpty(&tray)))return false;",
           "    POINT cur{},p{};",
           "    if(!::GetCursorPos(&cur))return a.native!=nullptr;",
           "    if(::PtInRect(&r,cur))p=cur;",
           "    else if(!MapPoint(a,cur,p,true))return a.native!=nullptr;",
           "    bool drag=(::GetAsyncKeyState(VK_LBUTTON)&0x8000) || (::GetAsyncKeyState(VK_RBUTTON)&0x8000);",
-          "    bool want=capture || shell || (physical && ::PtInRect(&hit,p)) || ::PtInRect(&tray,p);",
-          "    if(drag && !shell && !capture)return a.native!=nullptr;",
+          "    bool want=capture || (physical && ::PtInRect(&hit,p)) || ::PtInRect(&tray,p);",
+          "    if(drag && !capture)return a.native!=nullptr;",
           "    if(want && !a.native) {",
           "        a.confiner.Release();",
           "        PlacePoint(p);",
@@ -721,7 +721,13 @@
         "remove": 0,
         "insert": [
           "        if (wParam==0x4459 && app) {",
-          "            if (app->session.IsSuspended()) app->session.PollInputDesktop();",
+          "            // Desktop switch events may arrive late. Do not wait for the two-second watchdog.",
+          "            static ULONGLONG lastCheck = 0;",
+          "            const auto tick = ::GetTickCount64();",
+          "            if (tick-lastCheck >= 60) {",
+          "                lastCheck=tick;",
+          "                app->session.PollInputDesktop();",
+          "            }",
           "            if (app->session.IsSuspended() || app->specialized) return 0;",
           "            if (RouteForeground(*app)) return 0;",
           "            if (app->opt.confine) app->confiner.Reapply();",
@@ -752,6 +758,16 @@
         "remove": 1,
         "insert": [
           "            if (app->session.IsSuspended() || app->native) return 0;   // stay out of the way"
+        ]
+      },
+      {
+        "at": 253,
+        "remove": 0,
+        "insert": [
+          "    // Keep the output surface visible while Explorer previews a source window.",
+          "    BOOL exclude = TRUE;",
+          "    const HRESULT peek = ::DwmSetWindowAttribute(app.hwnd, DWMWA_EXCLUDED_FROM_PEEK, &exclude, sizeof(exclude));",
+          "    if (FAILED(peek)) DS_WARN(L\"Could not exclude compositor from Peek: 0x%08X\", peek);"
         ]
       },
       {

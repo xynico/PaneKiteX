@@ -1,14 +1,12 @@
-# 1.1.1 → 1.2.0 增量升级 / Incremental upgrade
+## 1.2.1 增量升级 / Incremental upgrade
 
-1.1.0 请改用 -From110。For a 1.1.0 source tree, substitute -From110.
+请先备份源码，在 VS 2022 开发人员 PowerShell 中运行。全新源码请跳至完整流程。
 
-仅适用于已经应用 1.1.1 改动的源码副本。先备份，在 VS 2022 开发人员 PowerShell 运行下列命令。若使用全新上游源码，请跳至下方完整流程。
-
-Use this only on a backup copy of a source tree patched for 1.1.1. Run in a VS 2022 Developer PowerShell. For a clean upstream checkout use the full procedure below.
+Back up your source tree. Use -From120 for 1.2.0, -From111 for 1.1.1 or -From110 for 1.1.0 in VS 2022 Developer PowerShell. For a clean checkout follow the full procedure below.
 
 ~~~powershell
-pwsh -File ./Apply-BackendChanges.ps1 -Source ./engine -From111 -CheckOnly
-pwsh -File ./Apply-BackendChanges.ps1 -Source ./engine -From111
+pwsh -File ./Apply-BackendChanges.ps1 -Source ./engine -From120 -CheckOnly
+pwsh -File ./Apply-BackendChanges.ps1 -Source ./engine -From120
 pwsh -File ./Apply-BackendChanges.ps1 -Source ./engine -CheckOnly
 $env:CL = "/utf-8"
 msbuild ./engine/compositor/dscomp.vcxproj /p:Configuration=Release /p:Platform=x64

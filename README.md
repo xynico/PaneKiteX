@@ -5,6 +5,10 @@
 <a id="zh-cn"></a>
 ## 简体中文
 
+### 1.2.1 任务栏与弹窗
+
+面板和预览包沿用 1.2.0。请按[后端升级指南](BACKEND.md)使用 -From120 重新编译合成器。要将原生托盘放在中屏，选择「设置 → 常规 → 下次分屏时的主屏 → 布局中的主区域」，再应用中屏布局。缩略图、开始菜单和管理员授权仍待复测，详见[更新日志](CHANGELOG.md)。
+
 ### 1.2.0 更新
 
 「设置 → 常规」中可开启登录 Windows 后在托盘启动屏鸢，默认关闭。启动时不自动应用分屏。「三屏默认鼠标范围」默认自由跨屏，选中「锁定在中屏」后，下次确认保留横向三屏时生效。请保留鼠标解锁快捷键。当前会话仍用快捷键临时切换。
@@ -15,7 +19,7 @@
 
 Windows 超宽屏中文控制面板。把游戏放在中间，两侧留给聊天和资料。支持编辑各区分辨率、预览主屏位置、确认分屏和一键还原。
 
-[下载 v1.2.0](https://github.com/xynico/PaneKiteX/releases/tag/v1.2.0) · [实机测试报告](TESTING.md) · [反馈问题](https://github.com/xynico/PaneKiteX/issues)
+[下载 v1.2.1](https://github.com/xynico/PaneKiteX/releases/tag/v1.2.1) · [实机测试报告](TESTING.md) · [反馈问题](https://github.com/xynico/PaneKiteX/issues)
 
 ![屏鸢中文面板，青色区域为中间区域](panel.png)
 
@@ -102,6 +106,10 @@ Get-Content .\check.txt
 <a id="en"></a>
 ## English
 
+### 1.2.1 taskbar and pop-ups
+
+Panel and Preview are unchanged. [Rebuild the compositor](BACKEND.md) with -From120 for 1.2.0 sources. Select 布局中的主区域 as the next primary display for the native center tray. See [known limitations](CHANGELOG.md) for thumbnails, Start and elevation prompts.
+
 ### What’s new in 1.2.0
 
 In 设置 → 常规, enable startup to launch the tray app at Windows sign-in without applying a layout. Choose free movement (default) or center lock for the next confirmed three-column split. Center lock requires a working unlock shortcut.
@@ -110,7 +118,7 @@ Edit and test bindings in 设置 → 快捷键. Select a binding to record it, o
 
 PaneKiteX is a Chinese-language control panel for ultrawide monitors on Windows. Keep your game on the center display and use the side displays for chat or reference material. You can edit each display’s resolution, preview the layout, and restore a single desktop with a shortcut.
 
-[Download v1.2.0](https://github.com/xynico/PaneKiteX/releases/tag/v1.2.0) · [Hardware test report (Chinese)](TESTING.md) · [Report an issue](https://github.com/xynico/PaneKiteX/issues)
+[Download v1.2.1](https://github.com/xynico/PaneKiteX/releases/tag/v1.2.1) · [Hardware test report (Chinese)](TESTING.md) · [Report an issue](https://github.com/xynico/PaneKiteX/issues)
 
 **[Release notes](CHANGELOG.md) · [Backend upgrade guide](BACKEND.md)**
 

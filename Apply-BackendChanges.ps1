@@ -1,13 +1,13 @@
 #requires -Version 7.2
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$Source,[switch]$CheckOnly,[switch]$From110,[switch]$From111)
+param([Parameter(Mandatory)][string]$Source,[switch]$CheckOnly,[switch]$From110,[switch]$From111,[switch]$From120)
 $ErrorActionPreference="Stop"
 function Get-SourceDigest([string]$s) {
     [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($s)))
 }
 $root=(Resolve-Path -LiteralPath $Source).Path
-if($From110 -and $From111){throw "Select a single source version"}
-$manifest=if($From111){"From111.json"}elseif($From110){"From110.json"}else{"BackendChanges.json"}
+if(([int]$From110.IsPresent + [int]$From111.IsPresent + [int]$From120.IsPresent) -gt 1){throw "Select a single source version"}
+$manifest=if($From120){"From120.json"}elseif($From111){"From111.json"}elseif($From110){"From110.json"}else{"BackendChanges.json"}
 $changes=Get-Content -LiteralPath (Join-Path $PSScriptRoot $manifest) -Raw | ConvertFrom-Json
 $pending=@{}
 foreach($change in $changes) {

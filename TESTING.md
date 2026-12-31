@@ -1,3 +1,11 @@
+# 屏鸢 1.2.1 测试报告 / Test report
+
+- 已从发布包解压补丁，在原始 25043a8、1.1.0、1.1.1、1.2.0 对应文件副本上分别应用并复查。四组输出校验通过，重复检查均为零处待修改。
+- Windows 11 上已验证中屏 2520 × 1080 为主屏，左右各 660 × 1080，三屏 120 Hz。检查了通知区域、展开箭头和网络面板。手动暂停时实体屏接管主屏，恢复后中屏重新成为主屏。
+- 暂停与恢复测试不能证明真实管理员授权窗口可见。缩略图悬停及点击、逐屏开始菜单和真实授权仍待复测。下方为旧版本记录。
+
+The packaged patch passed all four source upgrade checks, including a second run. The center tray and manual primary-display handoff were checked. Thumbnail interaction, per-monitor Start and real elevation prompts remain unverified.
+
 # 屏鸢 1.2.0 测试报告 / Test report
 
 Windows 11 Pro、N49A 3840 × 1080、120 Hz，实体屏为主屏，三列 660 + 2520 + 660。以下是本轮记录。旧版测试单独保留，不能替代本版验证。

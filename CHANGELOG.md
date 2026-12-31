@@ -1,3 +1,17 @@
+## 屏鸢 v1.2.1 · 任务栏与弹窗
+
+- 调整合成窗口的桌面预览设置，尝试避免悬停缩略图时分屏消失。鼠标只在命中实体屏弹窗区域时切换，拖动期间保留原路径。安全桌面切换增加约 60 毫秒一次的备用检测。
+- 中屏原生托盘需要在「设置 → 常规 → 下次分屏时的主屏」选择「布局中的主区域」，再应用中屏 21:9 或 16:9。已验证中屏通知区域、展开箭头和网络面板。
+- **升级** 面板和预览包沿用 1.2.0。请下载 BackendChanges，在 1.2.0 配套源码副本上用 `-From120` 更新并重新编译合成器。先复位退出，再替换 dscomp.exe。仅替换面板不会生效。包内不含驱动。
+- **待复测** 缩略图悬停和点击、逐屏开始菜单、真实管理员授权弹窗。若授权窗不可见，按 Esc 取消，复位单屏后重试。
+
+## PaneKiteX v1.2.1 · Taskbar and pop-ups
+
+- Adjusted desktop Peek handling and pointer routing over physical pop-ups. Added a roughly 60 ms fallback check for secure desktop transitions.
+- To move the native tray to the center, choose 布局中的主区域 as the next primary display and apply a 21:9 or 16:9 center preset. The center tray, overflow and network flyout were verified.
+- **Upgrade** Panel and Preview are unchanged from 1.2.0. Apply BackendChanges with `-From120` to a copy of the matching 1.2.0 sources and rebuild the compositor. Restore one display and exit before replacing dscomp.exe. No driver is included.
+- **Pending verification** Thumbnail hover and click, Start on each screen and real elevation prompts. If a prompt is invisible, cancel with Escape and retry in single-display mode.
+
 # 1.2.0 · 启动、鼠标与快捷键 / Startup, mouse and shortcuts
 
 - 新增登录后后台启动、横向三屏默认鼠标范围。默认不自启，鼠标自由跨屏。
